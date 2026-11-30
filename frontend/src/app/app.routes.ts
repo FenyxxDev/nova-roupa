@@ -80,6 +80,18 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/propostas/propostas').then((m) => m.Propostas),
   },
   {
+    path: 'termos',
+    title: 'Termos de Uso — Nova Roupa',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    data: { tipo: 'termos' },
+  },
+  {
+    path: 'privacidade',
+    title: 'Política de Privacidade (LGPD) — Nova Roupa',
+    loadComponent: () => import('./pages/legal/legal').then((m) => m.Legal),
+    data: { tipo: 'privacidade' },
+  },
+  {
     path: '**',
     title: 'Página não encontrada — Nova Roupa',
     loadComponent: () => import('./pages/em-breve/em-breve').then((m) => m.EmBreve),

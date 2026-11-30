@@ -1,0 +1,65 @@
+<section class="container legal">
+  <article class="cartao legal__conteudo">
+    @if (tipo === 'termos') {
+      <h1>Termos de Uso e Política de Comissão</h1>
+      <p class="texto-suave">
+        Estes Termos regem a utilização da plataforma Nova Roupa por confecções (vendedores) e
+        ateliês ou marcas (compradores).
+      </p>
+
+      <h2>1. Objeto da plataforma</h2>
+      <p>
+        A Nova Roupa atua como ambiente digital de intermediação para negociação de lotes de
+        retalhos e sobras têxteis por quilo, com chat interno, estimativa de frete via CEP e
+        liquidação financeira via Pix.
+      </p>
+
+      <h2>2. Taxa de comissão e repasse ao vendedor</h2>
+      <p>
+        Sobre cada venda concluída e paga via Pix na plataforma, incide uma taxa operacional de
+        <strong>8,0%</strong> destinada à manutenção da infraestrutura e liquidação. Os
+        <strong>92,0%</strong> restantes são creditados automaticamente na carteira do vendedor para
+        saque via chave Pix cadastrada (valor mínimo de R$ 10,00 por solicitação).
+      </p>
+
+      <h2>3. Responsabilidades das partes</h2>
+      <p>
+        O vendedor é responsável pela veracidade do peso, composição têxtil, fotos e postagem/retirada
+        do lote no prazo combinado. O comprador é responsável pela conferência dos dados de entrega e
+        cumprimento das propostas aceitas.
+      </p>
+    } @else {
+      <h1>Política de Privacidade (LGPD)</h1>
+      <p class="texto-suave">
+        Em conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018), explicamos como
+        os dados cadastrais e transacionais são tratados na Nova Roupa.
+      </p>
+
+      <h2>1. Dados coletados</h2>
+      <p>
+        Coletamos apenas os dados necessários para operar a conta e as negociações: nome ou razão
+        social, nome de usuário, e-mail, telefone de contato, CEP/endereço de entrega (quando houver
+        frete) e chave Pix do vendedor para repasse de valores.
+      </p>
+
+      <h2>2. Segurança e armazenamento</h2>
+      <p>
+        Senhas são armazenadas exclusivamente com hash criptográfico BCrypt. Tokens de recuperação de
+        senha expiram em 15 minutos e são persistidos em formato SHA-256. Pagamentos Pix são
+        processados via API oficial do Mercado Pago sem armazenamento de credenciais bancárias do
+        comprador.
+      </p>
+
+      <h2>3. Direitos do titular</h2>
+      <p>
+        Você pode atualizar seus dados cadastrais a qualquer momento na página
+        <a routerLink="/perfil">Perfil</a> ou solicitar a desativação da conta ao administrador da
+        plataforma.
+      </p>
+    }
+
+    <p class="mt-5 mb-0">
+      <a routerLink="/" class="botao botao--secundario">Voltar ao início</a>
+    </p>
+  </article>
+</section>

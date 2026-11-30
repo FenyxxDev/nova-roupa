@@ -1,0 +1,18 @@
+.legal {
+  padding: var(--esp-6) var(--esp-4);
+}
+
+.legal__conteudo {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.legal__conteudo h2 {
+  margin-top: var(--esp-5);
+  font-size: 1.2rem;
+}
+
+.legal__conteudo p {
+  max-width: 68ch;
+  color: var(--cor-texto-suave);
+}
