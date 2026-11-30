@@ -111,13 +111,14 @@ class PropostaNegociacaoServiceTests {
 
     @Test
     void rejectsProposalBelowMinimumValueWithoutSaving() {
-        PropostaCadastroDTO dados = new PropostaCadastroDTO(1L, "Tenho interesse", null, 60.0, 4.0);
+        // Preço base R$ 20.00/kg -> piso 50% é R$ 10.00/kg. Oferta de R$ 8.00/kg deve ser rejeitada.
+        PropostaCadastroDTO dados = new PropostaCadastroDTO(1L, "Tenho interesse", null, 8.0, 4.0);
         lote.setPrecoBaseKg(20.0);
         when(loteRepository.findById(1L)).thenReturn(Optional.of(lote));
 
         assertThatThrownBy(() -> service.criar(dados, "comprador-api"))
                 .isInstanceOf(ResponseStatusException.class)
-                .hasMessageContaining("Valor ofertado abaixo de 50% do valor base do lote");
+                .hasMessageContaining("Valor ofertado por quilo abaixo de 50% do pre");
         verify(propostaRepository, never()).save(any());
     }
 

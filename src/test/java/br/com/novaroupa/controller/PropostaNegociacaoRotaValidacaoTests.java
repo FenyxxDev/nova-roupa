@@ -55,9 +55,10 @@ class PropostaNegociacaoRotaValidacaoTests {
         Long loteId = salvarLote(20.0);
         String token = obterToken("comprador", "comprador-demo-123");
 
-        enviarProposta(token, corpo(loteId, 95.0, 4.0))
+        // Preço base R$ 20.00/kg -> piso 50% é R$ 10.00/kg. Oferta de R$ 8.00/kg deve ser rejeitada.
+        enviarProposta(token, corpo(loteId, 8.0, 4.0))
                 .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.message").value("Valor ofertado abaixo de 50% do valor base do lote"));
+                .andExpect(jsonPath("$.message").value("Valor ofertado por quilo abaixo de 50% do preço base do lote"));
 
         assertThat(propostaRepository.count()).isZero();
     }
