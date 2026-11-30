@@ -265,7 +265,11 @@ public class PagamentoMercadoPagoService {
                 body.put("notification_url", notificationUrl);
             }
             Map<String, Object> payer = new HashMap<>();
-            payer.put("email", StringUtils.hasText(pagador.getEmail()) ? pagador.getEmail() : pagador.getUsername() + "@novaroupa.local");
+            String emailPagador = pagador.getEmail();
+            if (!StringUtils.hasText(emailPagador) || emailPagador.endsWith(".local")) {
+                emailPagador = pagador.getUsername().replaceAll("[^a-zA-Z0-9._-]", "") + "@novaroupa.com.br";
+            }
+            payer.put("email", emailPagador);
             payer.put("first_name", pagador.getNomeCompleto());
             body.put("payer", payer);
 
