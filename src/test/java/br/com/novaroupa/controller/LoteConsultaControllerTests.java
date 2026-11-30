@@ -19,7 +19,9 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -67,6 +69,8 @@ class LoteConsultaControllerTests {
                         .param("pesoMax", "100")
                         .param("localizacao", "caruaru"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
                 .andExpect(jsonPath("$.content.length()").value(1))
                 .andExpect(jsonPath("$.content[0].id").value(correspondente.getId()))
                 .andExpect(jsonPath("$.content[0].status").value("DISPONIVEL"))
@@ -97,6 +101,30 @@ class LoteConsultaControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(maisRecente.getId()))
                 .andExpect(jsonPath("$.content[0].dataPublicacao").exists());
+    }
+
+    @Test
+    void consultaIncluiPrecoBasePorKgQuandoCadastrado() throws Exception {
+        LoteRetalho lote = salvar(TipoTecido.JEANS, "Azul", 25.0, "Caruaru, PE",
+                StatusLote.DISPONIVEL, LocalDateTime.now());
+        lote.setPrecoBaseKg(18.75);
+        loteRepository.save(lote);
+
+        mockMvc.perform(get("/api/lotes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].precoBaseKg").value(18.75));
+    }
+
+    @Test
+    void consultaMantemPrecoNuloQuandoLoteNaoTemPrecoBase() throws Exception {
+        salvar(TipoTecido.ALGODAO, "Cru", 30.0, "Caruaru, PE",
+                StatusLote.DISPONIVEL, LocalDateTime.now());
+
+        mockMvc.perform(get("/api/lotes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.content[0].precoBaseKg").value(nullValue()));
     }
 
     @Test
