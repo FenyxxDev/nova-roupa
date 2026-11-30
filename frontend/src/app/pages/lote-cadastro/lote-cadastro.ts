@@ -3,7 +3,7 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { GaleriaFotos } from '../../components/galeria-fotos/galeria-fotos';
+import { FotoSelecionada, GaleriaFotos } from '../../components/galeria-fotos/galeria-fotos';
 import { LoteCadastro as LoteCadastroPayload } from '../../models/lote-cadastro.model';
 import { rotuloTecido } from '../../models/lote-rotulos';
 import { TipoTecido } from '../../models/tipo-tecido.model';
@@ -84,6 +84,10 @@ export class LoteCadastro {
   readonly enviando = signal(false);
   /** Erro devolvido pelo backend ou pela rede. */
   readonly erroEnvio = signal<string | null>(null);
+  /** Identificador preservado para repetir upload sem criar um novo lote. */
+  readonly loteCriadoId = signal<number | null>(null);
+  readonly enviandoFotos = signal(false);
+  private fotosSelecionadas: readonly File[] = [];
 
   /**
    * Indica se o campo deve mostrar erro: só depois de tocado ou de uma tentativa
@@ -94,9 +98,18 @@ export class LoteCadastro {
     return campo.invalid && (campo.touched || campo.dirty);
   }
 
+  /** Recebe os arquivos originais; URLs blob servem apenas à pré-visualização. */
+  fotosAlteradas(fotos: readonly FotoSelecionada[]): void {
+    this.fotosSelecionadas = fotos.map((foto) => foto.ficheiro);
+  }
+
   /** Publica o lote quando o formulário é válido. */
   enviar(): void {
     if (this.enviando()) {
+      return;
+    }
+    if (this.loteCriadoId() !== null) {
+      this.tentarEnviarFotos();
       return;
     }
     this.formulario.markAllAsTouched();
@@ -114,8 +127,12 @@ export class LoteCadastro {
       .subscribe({
         next: (lote) => {
           this.enviando.set(false);
-          this.notificacoes.sucesso(`Lote #${lote.id} publicado com sucesso.`);
-          void this.router.navigate(['/catalogo']);
+          if (this.fotosSelecionadas.length === 0) {
+            this.finalizarPublicacao(lote.id);
+            return;
+          }
+          this.loteCriadoId.set(lote.id);
+          this.enviarFotosDoLote(lote.id);
         },
         error: (falha: HttpErrorResponse) => {
           this.enviando.set(false);
@@ -123,6 +140,62 @@ export class LoteCadastro {
           this.notificacoes.erro('Não foi possível publicar o lote.');
         },
       });
+  }
+
+  /** Repete o upload sem criar outro anúncio quando só o envio de fotos falha. */
+  tentarEnviarFotos(): void {
+    const id = this.loteCriadoId();
+    if (id === null) return;
+    if (this.fotosSelecionadas.length === 0) {
+      this.finalizarPublicacao(id);
+      return;
+    }
+    this.enviarFotosDoLote(id);
+  }
+
+  private enviarFotosDoLote(id: number): void {
+    if (this.enviandoFotos() || this.fotosSelecionadas.length === 0) return;
+    this.enviandoFotos.set(true);
+
+    // Se a resposta do upload anterior se perdeu na rede, evita reenviar arquivos
+    // que o backend já persistiu no lote recém-criado.
+    this.servico.buscarPorId(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (lote) => {
+          const fotosPersistidas = (lote.fotosUrls ?? '').split(',').filter((url) => url.trim().length > 0);
+          if (fotosPersistidas.length >= this.fotosSelecionadas.length) {
+            this.enviandoFotos.set(false);
+            this.finalizarPublicacao(id);
+            return;
+          }
+          this.transmitirFotos(id);
+        },
+        error: () => this.transmitirFotos(id),
+      });
+  }
+
+  private transmitirFotos(id: number): void {
+    this.servico.enviarFotos(id, this.fotosSelecionadas)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.enviandoFotos.set(false);
+          this.finalizarPublicacao(id);
+        },
+        error: () => {
+          this.enviandoFotos.set(false);
+          this.erroEnvio.set('O lote foi criado, mas o envio das fotos falhou. Tente novamente sem recriar o lote.');
+          this.notificacoes.aviso('Lote publicado; o envio das fotos está pendente.');
+        },
+      });
+  }
+
+  private finalizarPublicacao(id: number): void {
+    this.loteCriadoId.set(null);
+    this.fotosSelecionadas = [];
+    this.notificacoes.sucesso(`Lote #${id} publicado com sucesso.`);
+    void this.router.navigate(['/catalogo']);
   }
 
   /** Converte o formulário no corpo aceito por `POST /api/lotes`. */

@@ -117,6 +117,75 @@ describe('LoteCadastro', () => {
     expect(navegar).toHaveBeenCalledWith(['/catalogo']);
   });
 
+  it('envia fotos depois de criar o lote e receber seu ID', () => {
+    const fixture = TestBed.createComponent(LoteCadastro);
+    const componente = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navegar = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const foto = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'amostra.png', {
+      type: 'image/png',
+    });
+
+    preencherValido(componente);
+    componente.fotosAlteradas([{
+      id: 1,
+      nome: foto.name,
+      tamanho: foto.size,
+      tipo: foto.type,
+      url: 'blob:preview',
+      ficheiro: foto,
+    }]);
+    componente.enviar();
+
+    httpMock.expectOne(URL_LOTES).flush(resposta(42));
+    httpMock.expectOne(`${URL_LOTES}/42`).flush(resposta(42));
+    const upload = httpMock.expectOne(`${URL_LOTES}/42/fotos`);
+    expect(upload.request.method).toBe('POST');
+    expect(upload.request.body).toBeInstanceOf(FormData);
+    expect((upload.request.body as FormData).getAll('fotos')).toHaveLength(1);
+    upload.flush({ urls: ['/api/uploads/00000000-0000-0000-0000-000000000001.png'] });
+
+    expect(componente.enviando()).toBe(false);
+    expect(navegar).toHaveBeenCalledWith(['/catalogo']);
+  });
+
+  it('permite repetir upload com falha sem criar um segundo lote', () => {
+    const fixture = TestBed.createComponent(LoteCadastro);
+    const componente = fixture.componentInstance;
+    const router = TestBed.inject(Router);
+    const navegar = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const foto = new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'amostra.png', {
+      type: 'image/png',
+    });
+
+    preencherValido(componente);
+    componente.fotosAlteradas([{
+      id: 1,
+      nome: foto.name,
+      tamanho: foto.size,
+      tipo: foto.type,
+      url: 'blob:preview',
+      ficheiro: foto,
+    }]);
+    componente.enviar();
+
+    httpMock.expectOne(URL_LOTES).flush(resposta(43));
+    httpMock.expectOne(`${URL_LOTES}/43`).flush(resposta(43));
+    httpMock.expectOne(`${URL_LOTES}/43/fotos`)
+      .flush({ message: 'temporário' }, { status: 503, statusText: 'Service Unavailable' });
+
+    expect(componente.loteCriadoId()).toBe(43);
+    expect(navegar).not.toHaveBeenCalled();
+    componente.enviar();
+    httpMock.expectNone(URL_LOTES);
+    httpMock.expectOne(`${URL_LOTES}/43`).flush(resposta(43));
+    const retry = httpMock.expectOne(`${URL_LOTES}/43/fotos`);
+    retry.flush({ urls: ['/api/uploads/00000000-0000-4000-8000-000000000043.png'] });
+
+    expect(componente.loteCriadoId()).toBeNull();
+    expect(navegar).toHaveBeenCalledWith(['/catalogo']);
+  });
+
   it('mostra mensagem de erro quando o backend recusa os dados', () => {
     const fixture = TestBed.createComponent(LoteCadastro);
     const componente = fixture.componentInstance;

@@ -26,7 +26,16 @@ export class LoteCard {
   readonly lote = input.required<LoteConsulta>();
   readonly negociar = output<LoteConsulta>();
 
+  private readonly formatadorMoeda = new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+  });
+
   readonly foto = computed(() => primeiraFoto(this.lote().fotosUrls));
+  readonly precoPorKg = computed(() => {
+    const preco = this.lote().precoBaseKg;
+    return preco == null ? null : this.formatadorMoeda.format(preco);
+  });
   readonly tecido = computed(() => rotuloTecido(this.lote().tipoTecido));
   readonly status = computed(() => rotuloStatus(this.lote().status));
   readonly classeStatus = computed(() => classeSeloStatus(this.lote().status));

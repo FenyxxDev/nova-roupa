@@ -9,6 +9,11 @@
 
   @if (erroEnvio(); as mensagem) {
     <p class="aviso aviso--erro" role="alert">{{ mensagem }}</p>
+    @if (loteCriadoId() !== null) {
+      <button type="button" class="botao botao--secundario" (click)="tentarEnviarFotos()" [disabled]="enviandoFotos()">
+        {{ enviandoFotos() ? 'Enviando fotos…' : 'Tentar enviar fotos novamente' }}
+      </button>
+    }
   }
 
   <form class="cartao cadastro__formulario" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
@@ -105,16 +110,16 @@
 
     <div class="campo">
       <span class="campo__rotulo">Fotos das amostras</span>
-      <app-galeria-fotos />
+      <app-galeria-fotos (fotosAlteradas)="fotosAlteradas($event)" />
       <p class="campo__ajuda">
-        As miniaturas servem para conferir a qualidade das amostras. O envio definitivo
-        das imagens chega quando a API expuser o armazenamento de ficheiros.
+        Até 3 fotos JPEG, PNG ou WebP, com limite de 2 MB por arquivo. As imagens são enviadas
+        ao servidor depois da criação do lote.
       </p>
     </div>
 
     <div class="linha espaco-entre cadastro__acoes">
       <a class="botao botao--secundario" routerLink="/catalogo">Cancelar</a>
-      <button type="submit" class="botao botao--primario" [disabled]="enviando()">
+      <button type="submit" class="botao botao--primario" [disabled]="enviando() || loteCriadoId() !== null">
         {{ enviando() ? 'Publicando…' : 'Publicar lote' }}
       </button>
     </div>

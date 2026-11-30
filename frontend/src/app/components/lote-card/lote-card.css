@@ -80,6 +80,23 @@
   font-weight: 600;
 }
 
+.lote__preco {
+  grid-column: 1 / -1;
+  padding: var(--esp-2);
+  border-radius: var(--raio-lg);
+  background: var(--cor-primaria-clara);
+}
+
+.lote__preco dd {
+  color: var(--cor-primaria-escura);
+  font-size: var(--texto-lg);
+}
+
+.lote__preco dd span {
+  color: var(--cor-texto-suave);
+  font-size: var(--texto-sm);
+}
+
 .lote__data {
   margin: 0;
 }

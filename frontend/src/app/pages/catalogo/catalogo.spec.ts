@@ -18,11 +18,17 @@ import { Catalogo, DEBOUNCE_FILTROS_MS } from './catalogo';
 
 const URL_LOTES = `${environment.apiUrl}/lotes`;
 
-function lote(id: number, tipoTecido: TipoTecido, status = StatusLote.DISPONIVEL): LoteConsulta {
+function lote(
+  id: number,
+  tipoTecido: TipoTecido,
+  status = StatusLote.DISPONIVEL,
+  precoBaseKg: number | null = null,
+): LoteConsulta {
   return {
     id,
     tipoTecido,
     pesoKg: 12.5,
+    precoBaseKg,
     metragemAproximada: 8,
     corPredominante: 'azul',
     descricao: 'Retalho de jeans com pequenas manchas.',
@@ -96,6 +102,24 @@ describe('Catalogo', () => {
     expect(componente.total()).toBe(2);
     expect(componente.carregando()).toBe(false);
     expect(fixture.nativeElement.querySelectorAll('app-lote-card').length).toBe(2);
+  });
+
+  it('exibe o preço por kg recebido da API e não inventa preço ausente', () => {
+    const fixture = TestBed.createComponent(Catalogo);
+    const comPreco = lote(10, TipoTecido.JEANS, StatusLote.DISPONIVEL, 18.75);
+    const semPreco = lote(11, TipoTecido.ALGODAO, StatusLote.DISPONIVEL, null);
+
+    httpMock
+      .expectOne((r) => r.url === URL_LOTES)
+      .flush(pagina([comPreco, semPreco], 0, 1, 2));
+    fixture.detectChanges();
+
+    const cards = fixture.nativeElement.querySelectorAll(
+      'app-lote-card',
+    ) as NodeListOf<HTMLElement>;
+    expect(cards).toHaveLength(2);
+    expect(cards[0].textContent?.replace(/\s+/g, '')).toContain('R$18,75/kg');
+    expect(cards[1].textContent).toContain('Sob consulta');
   });
 
   it('envia tecido e polo como parâmetros depois do debounce', async () => {

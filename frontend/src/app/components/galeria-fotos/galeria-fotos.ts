@@ -1,4 +1,4 @@
-import { Component, ElementRef, computed, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, computed, output, signal, viewChild } from '@angular/core';
 
 /** Máximo de imagens aceites pelo cadastro (issue #72). */
 export const MAX_FOTOS = 3;
@@ -16,6 +16,8 @@ export interface FotoSelecionada {
   readonly tamanho: number;
   readonly tipo: string;
   readonly url: string;
+  /** Arquivo original enviado ao backend após o cadastro do lote. */
+  readonly ficheiro: File;
 }
 
 /**
@@ -25,16 +27,15 @@ export interface FotoSelecionada {
  * arrastar e soltar, e mostra miniaturas com remoção individual. As validações
  * são feitas no cliente antes de qualquer submissão.
  *
- * Nota: as imagens ficam apenas em memória (pré-visualização). O backend aceita
- * `fotosUrls` como texto de até 2000 caracteres e ainda não expõe endpoint de
- * upload de binários, pelo que nenhum ficheiro é enviado no `POST /api/lotes`.
+ * As imagens ficam em memória para pré-visualização. Após a criação do lote,
+ * a página envia os arquivos originais para `POST /api/lotes/{id}/fotos`.
  */
 @Component({
   selector: 'app-galeria-fotos',
   templateUrl: './galeria-fotos.html',
   styleUrl: './galeria-fotos.css',
 })
-export class GaleriaFotos {
+export class GaleriaFotos implements OnDestroy {
   private readonly entradaArquivos =
     viewChild.required<ElementRef<HTMLInputElement>>('entradaArquivos');
   private proximoId = 1;
@@ -146,6 +147,7 @@ export class GaleriaFotos {
         tamanho: ficheiro.size,
         tipo: ficheiro.type,
         url: this.criarUrl(ficheiro),
+        ficheiro,
       });
     }
 
@@ -154,6 +156,11 @@ export class GaleriaFotos {
       this.fotosAlteradas.emit(this.fotos());
     }
     this.erro.set(mensagem);
+  }
+
+  /** Liberta as URLs blob quando o formulário sai da tela. */
+  ngOnDestroy(): void {
+    this.fotos().forEach((foto) => this.libertarUrl(foto.url));
   }
 
   /** Formata o tamanho em KB/MB para a lista de miniaturas. */

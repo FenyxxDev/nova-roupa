@@ -68,6 +68,13 @@ export class LoteRetalhoService {
     return this.http.post<LoteResponse>(this.apiUrl, dados);
   }
 
+  /** Envia fotografias multipart após a criação do lote. O navegador define o boundary. */
+  enviarFotos(id: number | string, fotos: readonly File[]): Observable<{ urls: string[] }> {
+    const dados = new FormData();
+    fotos.forEach((foto) => dados.append('fotos', foto, foto.name));
+    return this.http.post<{ urls: string[] }>(`${this.apiUrl}/${id}/fotos`, dados);
+  }
+
   /** Detalhe de um lote específico. */
   buscarPorId(id: number | string): Observable<LoteResponse> {
     return this.http.get<LoteResponse>(`${this.apiUrl}/${id}`);

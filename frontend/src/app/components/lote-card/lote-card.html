@@ -33,6 +33,16 @@
         <dt>Polo</dt>
         <dd>{{ lote().localizacao }}</dd>
       </div>
+      <div class="lote__preco">
+        <dt>Preço por kg</dt>
+        <dd>
+          @if (precoPorKg(); as preco) {
+            {{ preco }} <span>/ kg</span>
+          } @else {
+            Sob consulta
+          }
+        </dd>
+      </div>
     </dl>
 
     <p class="texto-pequeno texto-suave lote__data">Publicado em {{ publicacao() }}</p>
