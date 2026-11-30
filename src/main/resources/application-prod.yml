@@ -1,10 +1,11 @@
 # Produção: nenhum valor sensível tem predefinição; a aplicação falha ao arrancar sem as variáveis.
 spring:
   datasource:
-    # Ex.: jdbc:sqlite:/data/nova-roupa.db (o driver SQLite é o único suportado hoje).
+    # Suporta SQLite (jdbc:sqlite:/data/nova-roupa.db) ou PostgreSQL (jdbc:postgresql://host:5432/banco).
     url: ${SPRING_DATASOURCE_URL}
-    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.sqlite.JDBC}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:}
   jpa:
+    database-platform: ${JPA_DATABASE_PLATFORM:}
     hibernate:
       ddl-auto: ${JPA_DDL_AUTO:update}
   sql:
