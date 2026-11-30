@@ -5,39 +5,39 @@
    ========================================================================== */
 
 :root {
-  /* Paleta séria e tecnológica — Slate neutro + Esmeralda Industrial único */
-  --cor-primaria: #059669;
-  --cor-primaria-escura: #047857;
-  --cor-primaria-clara: #ecfdf5;
-  --cor-primaria-borda: #a7f3d0;
-  --cor-destaque: #0f172a;
-  --cor-destaque-clara: #f1f5f9;
+  /* Paleta autoral têxtil — Índigo Denim + Algodão Cru + Grafite */
+  --cor-primaria: #1b3b5a;
+  --cor-primaria-escura: #122940;
+  --cor-primaria-clara: #edf2f7;
+  --cor-primaria-borda: #c7d6e5;
+  --cor-destaque: #15171a;
+  --cor-destaque-clara: #eceae4;
 
-  /* Texto e superfícies (família Slate consistente) */
-  --cor-texto: #0f172a;
-  --cor-texto-suave: #475569;
-  --cor-texto-sutil: #64748b;
-  --cor-fundo: #f8fafc;
+  /* Texto e superfícies (família neutra mineral consistente) */
+  --cor-texto: #15171a;
+  --cor-texto-suave: #4f5560;
+  --cor-texto-sutil: #6a707c;
+  --cor-fundo: #f6f5f2;
   --cor-superficie: #ffffff;
-  --cor-superficie-suave: #f1f5f9;
-  --cor-borda: #e2e8f0;
-  --cor-borda-forte: #cbd5e1;
+  --cor-superficie-suave: #eceae4;
+  --cor-borda: #dfdcd4;
+  --cor-borda-forte: #c4bfb4;
 
-  /* Superfícies escuras técnicas (Hero / Painéis de telemetria / Footer) */
-  --cor-obsidiana: #0b1120;
-  --cor-obsidiana-suave: #111827;
-  --cor-obsidiana-borda: #1e293b;
+  /* Superfícies escuras institucionais (Carteira / Rodapé) */
+  --cor-obsidiana: #151d28;
+  --cor-obsidiana-suave: #1c2736;
+  --cor-obsidiana-borda: #2a3748;
 
-  /* Feedback semântico calibrado */
-  --cor-sucesso: #047857;
-  --cor-sucesso-fundo: #ecfdf5;
-  --cor-aviso: #b45309;
-  --cor-aviso-fundo: #fffbeb;
-  --cor-erro: #b91c1c;
-  --cor-erro-fundo: #fef2f2;
-  --cor-info: #0369a1;
-  --cor-info-fundo: #f0f9ff;
-  --cor-perigo: #dc2626;
+  /* Feedback semântico funcional */
+  --cor-sucesso: #1e5a3e;
+  --cor-sucesso-fundo: #eaf4ee;
+  --cor-aviso: #8a4b08;
+  --cor-aviso-fundo: #fdf4e7;
+  --cor-erro: #9f1d24;
+  --cor-erro-fundo: #fbeeed;
+  --cor-info: #1b3b5a;
+  --cor-info-fundo: #edf2f7;
+  --cor-perigo: #9f1d24;
 
   /* Espaçamento */
   --esp-1: 0.25rem;
@@ -46,35 +46,35 @@
   --esp-4: 1rem;
   --esp-5: 1.5rem;
   --esp-6: 2rem;
-  --esp-7: 3rem;
-  --esp-8: 4.5rem;
+  --esp-7: 3.25rem;
+  --esp-8: 5rem;
 
-  /* Tipografia de engenharia (Space Grotesk + Plus Jakarta Sans + JetBrains Mono) */
-  --fonte-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --fonte-base: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  --fonte-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  /* Tipografia autoral (Bricolage Grotesque + DM Sans) */
+  --fonte-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --fonte-base: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --fonte-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --texto-xs: 0.75rem;
   --texto-sm: 0.875rem;
-  --texto-md: 0.96875rem;
+  --texto-md: 1rem;
   --texto-lg: 1.1875rem;
   --texto-xl: 1.5rem;
   --texto-2xl: 2.125rem;
-  --texto-3xl: 2.75rem;
+  --texto-3xl: 2.85rem;
 
-  /* Formas e sombras tintadas em Slate */
-  --raio-sm: 4px;
-  --raio-md: 8px;
-  --raio-medio: 8px;
-  --raio-lg: 12px;
+  /* Formas e sombras discretas */
+  --raio-sm: 3px;
+  --raio-md: 6px;
+  --raio-medio: 6px;
+  --raio-lg: 10px;
   --raio-pill: 999px;
-  --sombra-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
-  --sombra-2: 0 12px 32px -8px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
-  --anel-foco: 0 0 0 2px #ffffff, 0 0 0 4px #059669;
+  --sombra-1: 0 1px 2px rgba(21, 23, 26, 0.04);
+  --sombra-2: 0 10px 28px -10px rgba(21, 29, 40, 0.14);
+  --anel-foco: 0 0 0 2px #ffffff, 0 0 0 4px #1b3b5a;
 
   /* Layout */
-  --largura-max: 1240px;
-  --altura-cabecalho: 64px;
-  --transicao: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --largura-max: 1220px;
+  --altura-cabecalho: 68px;
+  --transicao: 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ------------------------------ Reset básico ----------------------------- */
@@ -88,18 +88,29 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--cor-fundo);
-  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--cor-texto);
   font-family: var(--fonte-base);
   font-size: var(--texto-md);
-  line-height: 1.6;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -111,9 +122,10 @@ h4 {
   margin: 0 0 var(--esp-3);
   font-family: var(--fonte-display);
   letter-spacing: -0.025em;
-  line-height: 1.18;
+  line-height: 1.15;
   color: var(--cor-texto);
   text-wrap: balance;
+  scroll-margin-top: calc(var(--altura-cabecalho) + 20px);
 }
 
 h1 {
@@ -321,15 +333,14 @@ img {
 }
 
 .botao--primario {
-  background: var(--cor-obsidiana);
+  background: var(--cor-primaria);
   color: #ffffff;
-  border-color: var(--cor-obsidiana);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.14);
+  border-color: var(--cor-primaria);
 }
 
 .botao--primario:hover:not(:disabled) {
-  background: #1e293b;
-  border-color: #1e293b;
+  background: var(--cor-primaria-escura);
+  border-color: var(--cor-primaria-escura);
   color: #ffffff;
 }
 

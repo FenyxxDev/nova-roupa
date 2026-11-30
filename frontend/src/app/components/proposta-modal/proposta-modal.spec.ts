@@ -70,7 +70,7 @@ describe('PropostaModal', () => {
     const fixture = criar();
     const modal = fixture.componentInstance;
 
-    modal.formulario.setValue({
+    modal.formulario.patchValue({
       valorOfertado: 12,
       quantidadeKgSolicitada: 25,
       mensagem: 'Quero 25 kg deste lote.',
@@ -89,7 +89,7 @@ describe('PropostaModal', () => {
     modal.enviada.subscribe(enviada);
     modal.fechar.subscribe(fechar);
 
-    modal.formulario.setValue({
+    modal.formulario.patchValue({
       valorOfertado: 12.5,
       quantidadeKgSolicitada: 4,
       mensagem: '  Tenho interesse no lote.  ',
@@ -104,6 +104,8 @@ describe('PropostaModal', () => {
       mensagem: 'Tenho interesse no lote.',
       valorOfertado: 12.5,
       quantidadeKgSolicitada: 4,
+      modalidadeEntrega: 'RETIRADA_LOCAL',
+      valorFrete: 0,
     });
     pedido.flush(proposta());
 
@@ -123,7 +125,7 @@ describe('PropostaModal', () => {
   it('mostra mensagem própria para 400 do backend', () => {
     const fixture = criar();
     const modal = fixture.componentInstance;
-    modal.formulario.setValue({
+    modal.formulario.patchValue({
       valorOfertado: 10,
       quantidadeKgSolicitada: 2,
       mensagem: 'Proposta de teste.',

@@ -1,284 +1,180 @@
-.heroi {
-  background: var(--cor-obsidiana);
-  color: #f8fafc;
-  border-bottom: 1px solid var(--cor-obsidiana-borda);
-  padding: var(--esp-7) 0;
-  position: relative;
-  overflow: hidden;
+.abertura {
+  padding: var(--esp-7) 0 var(--esp-6);
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
 }
 
-.heroi::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image:
-    radial-gradient(circle at 80% 15%, rgba(16, 185, 129, 0.14), transparent 45%),
-    linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
-  pointer-events: none;
-}
-
-.heroi__grade {
-  position: relative;
+.abertura__grade {
   display: grid;
-  grid-template-columns: 1.25fr 0.95fr;
+  grid-template-columns: 1.05fr 1fr;
   gap: var(--esp-7);
   align-items: center;
 }
 
-.heroi__etiqueta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--fonte-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: #34d399;
-  padding: 5px 12px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.28);
-  border-radius: var(--raio-sm);
-  margin-bottom: var(--esp-4);
-}
-
-.heroi__ponto {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-}
-
-.heroi__titulo {
-  color: #f8fafc;
+.abertura__titulo {
   font-size: clamp(2rem, 3.6vw, 3rem);
-  line-height: 1.1;
+  line-height: 1.08;
   letter-spacing: -0.03em;
   margin-bottom: var(--esp-4);
 }
 
-.heroi__texto {
-  color: #cbd5e1;
-  font-size: 1.03rem;
-  line-height: 1.65;
-  max-width: 58ch;
+.abertura__descricao {
+  font-size: 1.05rem;
+  color: var(--cor-texto-suave);
+  max-width: 54ch;
   margin-bottom: var(--esp-5);
 }
 
-.heroi__acoes {
+.abertura__acoes {
   display: flex;
   flex-wrap: wrap;
   gap: var(--esp-3);
 }
 
-.botao--destaque-escuro {
-  background: #10b981;
-  color: #06281e;
-  border-color: #10b981;
-  font-weight: 700;
+.abertura__sessao {
+  margin: var(--esp-3) 0 0;
+  font-size: var(--texto-sm);
+  color: var(--cor-texto-suave);
 }
 
-.botao--destaque-escuro:hover:not(:disabled) {
-  background: #34d399;
-  border-color: #34d399;
-  color: #06281e;
-}
-
-.botao--borda-escura {
-  background: rgba(255, 255, 255, 0.04);
-  color: #f8fafc;
-  border-color: #334155;
-}
-
-.botao--borda-escura:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #64748b;
-  color: #ffffff;
-}
-
-.heroi__sessao {
-  margin: var(--esp-4) 0 0;
-  font-size: 0.8rem;
-  color: #94a3b8;
-}
-
-.heroi__sessao strong {
-  color: #34d399;
-}
-
-.heroi__painel {
-  background: rgba(15, 23, 42, 0.82);
-  border: 1px solid #1e293b;
-  border-radius: var(--raio-lg);
-  padding: var(--esp-5);
-  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-}
-
-.heroi__painel-topo {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: var(--esp-3);
-  margin-bottom: var(--esp-4);
-  border-bottom: 1px solid #1e293b;
-  font-size: 0.72rem;
-  color: #94a3b8;
-  letter-spacing: 0.06em;
-}
-
-.heroi__status {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  padding: 2px 8px;
-  border-radius: var(--raio-sm);
-}
-
-.heroi__metricas {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--esp-3);
-  margin: 0 0 var(--esp-5);
-}
-
-.heroi__metrica {
-  background: rgba(30, 41, 59, 0.45);
-  border: 1px solid #1e293b;
-  border-radius: var(--raio-md);
-  padding: var(--esp-3);
-}
-
-.heroi__metrica dt {
-  font-size: 0.74rem;
-  color: #94a3b8;
-  margin-bottom: 4px;
-}
-
-.heroi__metrica dd {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #f8fafc;
-}
-
-.heroi__metrica-destaque {
-  color: #34d399 !important;
-}
-
-.heroi__pipeline {
-  display: flex;
-  flex-direction: column;
-  gap: var(--esp-3);
-}
-
-.heroi__etapa {
-  display: flex;
-  gap: var(--esp-3);
-  align-items: flex-start;
-  padding-top: var(--esp-3);
-  border-top: 1px solid #1e293b;
-}
-
-.heroi__num {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  padding: 2px 7px;
-  border-radius: var(--raio-sm);
-  flex-shrink: 0;
-}
-
-.heroi__etapa strong {
-  display: block;
-  font-size: 0.9rem;
-  color: #f1f5f9;
-  margin-bottom: 2px;
-}
-
-.heroi__etapa p {
-  margin: 0;
-  font-size: 0.82rem;
-  color: #94a3b8;
-  line-height: 1.45;
-}
-
-/* Bento Operacional Assimétrico (sem grade genérica 3x1) */
-.secao-arquitetura {
-  padding-top: var(--esp-7);
-}
-
-.secao-cabecalho {
-  margin-bottom: var(--esp-5);
-}
-
-.secao-cabecalho h2 {
-  margin-top: var(--esp-2);
-  font-size: clamp(1.5rem, 2.5vw, 2rem);
-}
-
-.secao-sub {
-  max-width: 60ch;
-  margin-bottom: 0;
-}
-
-.bento-operacao {
+.abertura__fatos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--esp-4);
+  margin: var(--esp-6) 0 0;
+  padding-top: var(--esp-4);
+  border-top: 1px solid var(--cor-borda);
 }
 
-.bento-card {
-  background: var(--cor-superficie);
-  border: 1px solid var(--cor-borda);
-  border-radius: var(--raio-lg);
-  padding: var(--esp-5);
-  box-shadow: var(--sombra-1);
-  transition: border-color var(--transicao), transform var(--transicao), box-shadow var(--transicao);
+.abertura__fatos dt {
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-sutil);
+  margin-bottom: 2px;
 }
 
-.bento-card:hover {
-  border-color: #94a3b8;
-  transform: translateY(-2px);
-  box-shadow: var(--sombra-2);
-}
-
-.bento-card--largo {
-  grid-column: span 2;
-}
-
-.bento-tag {
-  display: inline-block;
-  font-size: 0.68rem;
+.abertura__fatos dd {
+  margin: 0;
+  font-family: var(--fonte-display);
+  font-size: 1.05rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--cor-primaria-escura);
-  margin-bottom: var(--esp-2);
+  color: var(--cor-texto);
 }
 
-.bento-card h3 {
-  margin-bottom: var(--esp-2);
+.abertura__foto,
+.etapa-fluxo__foto,
+.faixa-editorial__foto {
+  margin: 0;
 }
 
-.bento-card p {
-  margin-bottom: 0;
-  font-size: 0.93rem;
-  line-height: 1.6;
+.abertura__foto img,
+.etapa-fluxo__foto img,
+.faixa-editorial__foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: var(--raio-lg);
+  border: 1px solid var(--cor-borda);
+}
+
+figcaption {
+  margin-top: var(--esp-2);
+  font-size: var(--texto-xs);
+  color: var(--cor-texto-sutil);
+}
+
+.etapa-fluxo {
+  padding-top: var(--esp-8);
+}
+
+.etapa-fluxo__grade {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: var(--esp-7);
+  align-items: start;
+}
+
+.etapa-fluxo__foto img {
+  aspect-ratio: 4 / 5;
+}
+
+.etapa-fluxo__conteudo h2 {
+  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
+}
+
+.sequencia {
+  list-style: none;
+  margin: var(--esp-5) 0 0;
+  padding: 0;
+}
+
+.sequencia li {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: var(--esp-3);
+  padding: var(--esp-4) 0;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.sequencia__num {
+  font-family: var(--fonte-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--cor-primaria);
+}
+
+.sequencia h3 {
+  font-size: 1.05rem;
+  margin-bottom: var(--esp-1);
+}
+
+.sequencia p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.faixa-editorial {
+  margin-top: var(--esp-8);
+  padding: var(--esp-7) 0;
+  background: var(--cor-superficie-suave);
+  border-top: 1px solid var(--cor-borda);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.faixa-editorial__grade {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: var(--esp-7);
+  align-items: center;
+}
+
+.faixa-editorial__texto h2 {
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+}
+
+.faixa-editorial__texto p {
+  color: var(--cor-texto-suave);
+  max-width: 54ch;
 }
 
 @media (max-width: 900px) {
-  .heroi__grade {
+  .abertura {
+    padding: var(--esp-5) 0;
+  }
+
+  .abertura__grade,
+  .etapa-fluxo__grade,
+  .faixa-editorial__grade {
     grid-template-columns: 1fr;
     gap: var(--esp-5);
   }
 
-  .bento-operacao {
-    grid-template-columns: 1fr;
+  .abertura__fatos {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .bento-card--largo {
-    grid-column: span 1;
+  .etapa-fluxo__foto img {
+    aspect-ratio: 3 / 2;
   }
 }

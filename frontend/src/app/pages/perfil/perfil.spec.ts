@@ -51,6 +51,17 @@ describe('Perfil', () => {
     httpMock.match(`${environment.apiUrl}/lotes/meus?page=0&size=12`).forEach((request) =>
       request.flush({ content: [], totalElements: 0, totalPages: 0, size: 12, number: 0 }),
     );
+    httpMock.match(`${environment.apiUrl}/usuarios/me`).forEach((request) =>
+      request.flush({
+        id: 1,
+        username: 'comprador',
+        nomeCompleto: 'Comprador Demo',
+        tipoPerfil: 'COMPRADOR',
+        reputacaoMedia: 0,
+        totalAvaliacoes: 0,
+        dataCadastro: '2026-01-01T00:00:00',
+      }),
+    );
     httpMock.verify();
     sessionStorage.clear();
   });

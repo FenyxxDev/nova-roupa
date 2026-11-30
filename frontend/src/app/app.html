@@ -4,14 +4,15 @@
   <div class="container cabecalho__interno">
     <a class="marca" routerLink="/" (click)="fecharMenu()">
       <span class="marca__simbolo" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-          <path d="M2 17l10 5 10-5"/>
-          <path d="M2 12l10 5 10-5"/>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16"/>
+          <path d="M4 12h16"/>
+          <path d="M4 18h10"/>
+          <path d="M18 15v6"/>
+          <path d="M15 18h6"/>
         </svg>
       </span>
       <span class="marca__texto">Nova Roupa</span>
-      <span class="marca__sub">B2B</span>
     </a>
 
     <button
@@ -21,7 +22,7 @@
       [attr.aria-expanded]="menuAberto()"
       aria-controls="menu-principal"
     >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
         <line x1="3" y1="6" x2="21" y2="6"/>
         <line x1="3" y1="12" x2="21" y2="12"/>
         <line x1="3" y1="18" x2="21" y2="18"/>
@@ -43,7 +44,7 @@
           <a routerLink="/catalogo" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Catálogo</a>
         </li>
         <li>
-          <a routerLink="/dashboard" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Impacto ESG</a>
+          <a routerLink="/dashboard" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Impacto</a>
         </li>
         @if (podePublicar()) {
           <li>
@@ -75,7 +76,7 @@
           <button type="button" class="botao botao--secundario" (click)="sair()">Sair</button>
         } @else {
           <a class="botao botao--discreto" routerLink="/cadastro" (click)="fecharMenu()">Criar conta</a>
-          <a class="botao botao--primario" routerLink="/login" (click)="fecharMenu()">Acessar</a>
+          <a class="botao botao--primario" routerLink="/login" (click)="fecharMenu()">Entrar</a>
         }
       </div>
     </nav>
@@ -92,24 +93,27 @@
   <div class="container">
     <div class="rodape__interno">
       <div>
-        <p class="rodape__marca">Nova Roupa Exchange</p>
-        <p class="texto-pequeno mb-0" style="max-width: 46ch;">
-          Infraestrutura de economia circular têxtil para liquidação B2B de excedentes industriais,
-          com rastreabilidade de carbono e repasse financeiro via Pix.
+        <p class="rodape__marca">Nova Roupa</p>
+        <p class="texto-pequeno mb-0" style="max-width: 48ch;">
+          Plataforma de circulação de retalhos têxteis entre confecções, artesãos e pequenas marcas,
+          com negociação por quilo, cálculo de frete e pagamento via Pix.
         </p>
       </div>
       <nav aria-label="Links institucionais">
         <ul class="rodape__links">
           <li><a routerLink="/">Início</a></li>
           <li><a routerLink="/catalogo">Catálogo</a></li>
-          <li><a routerLink="/dashboard">Impacto ESG</a></li>
-          <li><a routerLink="/cadastro">Cadastrar empresa</a></li>
+          <li><a routerLink="/dashboard">Impacto ambiental</a></li>
+          <li><a routerLink="/cadastro">Criar conta</a></li>
         </ul>
       </nav>
     </div>
     <div class="rodape__base">
-      <span>© {{ anoAtual }} Nova Roupa · Plataforma de Economia Circular Têxtil</span>
-      <span>Liquidação Pix · API REST + SSE · Taxa transparente 8,0%</span>
+      <span>© {{ anoAtual }} Nova Roupa</span>
+      <span>
+        Fotografias editoriais fornecidas por
+        <a href="https://www.pexels.com" target="_blank" rel="noopener noreferrer">Pexels</a>
+      </span>
     </div>
   </div>
 </footer>
