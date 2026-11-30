@@ -7,3 +7,6 @@ target/
 # Arquivos de sistema do Windows
 Thumbs.db
 Desktop.ini
+
+# Fotografias enviadas localmente (não versionar dados do usuário)
+data/uploads/

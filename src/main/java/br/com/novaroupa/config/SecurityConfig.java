@@ -42,7 +42,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/actuator/health", "/actuator/health/**",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                         .permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/lotes", "/api/dashboard/impacto").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/lotes", "/api/dashboard/impacto", "/api/uploads/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .build();

@@ -25,6 +25,13 @@ services:
       LDAP_USER_DN_PATTERN: ${LDAP_USER_DN_PATTERN:-uid={0},ou=people}
       LDAP_GROUP_SEARCH_BASE: ${LDAP_GROUP_SEARCH_BASE:-ou=groups}
       LDAP_GROUP_SEARCH_FILTER: ${LDAP_GROUP_SEARCH_FILTER:-(member={0})}
+      APP_STORAGE_DIR: /data/uploads
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/actuator/health/readiness"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 5
     volumes:
       - nova-roupa-data:/data
     restart: unless-stopped
@@ -36,7 +43,8 @@ services:
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-4200}:80"
     depends_on:
-      - nova-roupa-api
+      nova-roupa-api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

@@ -1,13 +1,14 @@
 # syntax=docker/dockerfile:1
 
 # ---- Etapa 1: build do SPA Angular ----
-# Angular 22 exige Node ^22.22.3 || ^24.15.0 || >=26, por isso a imagem base e node:22-alpine.
-FROM node:22-alpine AS build
+# Angular 22 exige Node >=22.22.3 nesta linha; imagem e npm fixados para builds reproduziveis.
+FROM node:22.22.3-alpine AS build
 WORKDIR /app
 
 # Copia primeiro os manifestos para aproveitar o cache de camadas do npm.
 COPY package.json package-lock.json ./
-RUN npm ci --no-audit --no-fund
+RUN npm install --global npm@11.20.0 \
+    && npm ci --no-audit --no-fund
 
 # Copia o restante codigo e gera o bundle de producao (saida em dist/frontend/browser).
 COPY . .

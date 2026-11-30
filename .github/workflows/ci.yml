@@ -78,15 +78,58 @@ jobs:
         uses: actions/setup-node@v4
         with:
           # Angular 22 exige ^22.22.3 || ^24.15.0 || >=26; a 22 LTS e a base mais antiga suportada.
-          node-version: '22'
+          node-version: '22.22.3'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
+      - name: Pin npm version from packageManager
+        run: npm install --global npm@11.20.0
+
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Unit tests
-        run: npm test -- --watch=false --no-progress
+        run: npm run test -- --watch=false
 
       - name: Production build
         run: npm run build -- --configuration production
+
+  compose-config:
+    name: Docker Compose configuration
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+      - name: Validate Compose model
+        run: docker compose config --quiet
+
+  compose-smoke:
+    name: Docker Compose end-to-end smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Build and start integrated application
+        run: docker compose up --build -d --wait
+
+      - name: Verify frontend, API readiness and reverse proxy
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 \
+            http://127.0.0.1:8080/actuator/health/readiness
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 \
+            http://127.0.0.1:4200/healthz
+          curl --fail --silent --show-error http://127.0.0.1:4200/ | grep -qi '<app-root'
+          curl --fail --silent --show-error \
+            'http://127.0.0.1:4200/api/lotes?page=0&size=1' | grep -q 'content'
+
+      - name: Collect service logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Stop services and remove test volume
+        if: always()
+        run: docker compose down --volumes --remove-orphans
