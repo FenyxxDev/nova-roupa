@@ -35,7 +35,7 @@
   padding: var(--esp-3);
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-md);
-  background: var(--cor-primaria-clara);
+  background: var(--cor-superficie-suave);
 }
 
 .modal__lote dt {
