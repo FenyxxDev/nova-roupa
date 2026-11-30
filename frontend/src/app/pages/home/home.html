@@ -1,43 +1,46 @@
-<section class="abertura" aria-labelledby="titulo-abertura">
+<section class="abertura animar-surgir" aria-labelledby="titulo-abertura">
   <div class="container abertura__grade">
     <div class="abertura__texto">
+      <div class="abertura__selo-wrapper mb-3">
+        <span class="selo selo--terracota">Economia Circular Têxtil</span>
+      </div>
       <h1 id="titulo-abertura" class="abertura__titulo">
         Retalhos de confecções direto para quem transforma tecido em produto.
       </h1>
       <p class="abertura__descricao">
-        A Nova Roupa liga confecções com sobras de corte a ateliês, artesãos e pequenas marcas.
-        Cada lote é negociado por quilo com cálculo de frete via CEP, pagamento por Pix e repasse
-        automático para a carteira do vendedor.
+        Conectamos confecções com excedentes de corte a ateliês, artesãos e marcas autorais.
+        Negociação direta por quilo, cálculo de frete via CEP, pagamento seguro por Pix e repasse
+        para a carteira do vendedor.
       </p>
 
       <div class="abertura__acoes">
         @if (!autenticado()) {
           <a class="botao botao--primario" routerLink="/catalogo">Explorar lotes disponíveis</a>
-          <a class="botao botao--secundario" routerLink="/cadastro">Cadastrar empresa ou ateliê</a>
+          <a class="botao botao--secundario" routerLink="/cadastro">Cadastrar confecção ou ateliê</a>
         } @else {
           <a class="botao botao--primario" routerLink="/catalogo">Explorar lotes disponíveis</a>
-          <a class="botao botao--secundario" routerLink="/propostas">Abrir minhas negociações</a>
+          <a class="botao botao--secundario" routerLink="/propostas">Minhas negociações</a>
         }
       </div>
 
       @if (autenticado()) {
         <p class="abertura__sessao">
-          Conectado como <strong>{{ username() }}</strong>
+          Sessão ativa: <strong>{{ username() }}</strong>
         </p>
       }
 
       <dl class="abertura__fatos">
-        <div>
-          <dt>Repasse ao vendedor</dt>
-          <dd>92% do valor</dd>
+        <div class="abertura__fato-item">
+          <dt>Repasse líquido</dt>
+          <dd>92% ao vendedor</dd>
         </div>
-        <div>
-          <dt>Taxa da plataforma</dt>
+        <div class="abertura__fato-item">
+          <dt>Comissão</dt>
           <dd>8% por venda</dd>
         </div>
-        <div>
-          <dt>Liquidação</dt>
-          <dd>Pix integrado</dd>
+        <div class="abertura__fato-item">
+          <dt>Recebimento</dt>
+          <dd>Pix instantâneo</dd>
         </div>
       </dl>
     </div>
@@ -51,7 +54,7 @@
         fetchpriority="high"
       />
       <figcaption>
-        Insumos têxteis e cartela de fios em confecção.
+        Cones de linha e cartela de insumos em confecção parceira.
         <a href="https://www.pexels.com/photo/4614200/" target="_blank" rel="noopener noreferrer">Foto via Pexels</a>
       </figcaption>
     </figure>

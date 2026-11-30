@@ -5,11 +5,14 @@
    ========================================================================== */
 
 :root {
-  /* Paleta autoral têxtil — Índigo Denim + Algodão Cru + Grafite */
+  /* Paleta autoral têxtil — Índigo Denim + Algodão Cru + Terracota Artesanal */
   --cor-primaria: #1b3b5a;
   --cor-primaria-escura: #122940;
   --cor-primaria-clara: #edf2f7;
   --cor-primaria-borda: #c7d6e5;
+  --cor-terracota: #e59866;
+  --cor-terracota-escura: #c87a48;
+  --cor-terracota-clara: #fdf3eb;
   --cor-destaque: #15171a;
   --cor-destaque-clara: #eceae4;
 
@@ -71,10 +74,27 @@
   --sombra-2: 0 10px 28px -10px rgba(21, 29, 40, 0.14);
   --anel-foco: 0 0 0 2px #ffffff, 0 0 0 4px #1b3b5a;
 
-  /* Layout */
+  /* Layout e transições intencionais */
   --largura-max: 1220px;
   --altura-cabecalho: 68px;
-  --transicao: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transicao: 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  --transicao-rapida: 120ms ease-out;
+}
+
+/* Animações sutis e intencionais de entrada */
+@keyframes surgirSuave {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animar-surgir {
+  animation: surgirSuave 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* ------------------------------ Reset básico ----------------------------- */

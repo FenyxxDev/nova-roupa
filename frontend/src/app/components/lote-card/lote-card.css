@@ -7,13 +7,14 @@
   border: 1px solid var(--cor-borda);
   border-radius: var(--raio-lg);
   box-shadow: var(--sombra-1);
-  transition: box-shadow var(--transicao), transform var(--transicao);
+  transition: box-shadow var(--transicao), transform var(--transicao), border-color var(--transicao);
 }
 
 .lote:hover,
 .lote:focus-within {
   box-shadow: var(--sombra-2);
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  border-color: var(--cor-primaria-borda);
 }
 
 .lote__capa {

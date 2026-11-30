@@ -4,6 +4,21 @@
   background: var(--cor-superficie);
 }
 
+.abertura__selo-wrapper {
+  display: inline-flex;
+}
+
+.selo--terracota {
+  background: var(--cor-terracota-clara);
+  color: var(--cor-terracota-escura);
+  border: 1px solid rgba(229, 152, 102, 0.35);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 0.725rem;
+  padding: 0.25rem 0.65rem;
+}
+
 .abertura__grade {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
