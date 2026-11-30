@@ -3,7 +3,9 @@ package br.com.novaroupa.controller;
 import br.com.novaroupa.dto.AdminResumoDTO;
 import br.com.novaroupa.dto.LoteResponseDTO;
 import br.com.novaroupa.dto.PagamentoResponseDTO;
+import br.com.novaroupa.dto.SaqueResponseDTO;
 import br.com.novaroupa.dto.UsuarioDTO;
+import br.com.novaroupa.model.StatusSaque;
 import br.com.novaroupa.service.AdminService;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -60,5 +62,17 @@ public class AdminController {
     @GetMapping("/pagamentos")
     public List<PagamentoResponseDTO> pagamentos() {
         return service.listarPagamentos();
+    }
+
+    @GetMapping("/saques")
+    public List<SaqueResponseDTO> saques() {
+        return service.listarSaques();
+    }
+
+    @PatchMapping("/saques/{id}/status")
+    public SaqueResponseDTO processarSaque(@PathVariable Long id, @RequestBody Map<String, String> body) {
+        StatusSaque status = StatusSaque.valueOf(body.getOrDefault("status", "CONCLUIDO"));
+        String observacao = body.get("observacao");
+        return service.processarSaque(id, status, observacao);
     }
 }

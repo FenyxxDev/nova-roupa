@@ -1,0 +1,183 @@
+<section class="container carteira" aria-labelledby="titulo-carteira">
+  <header class="carteira__cabecalho">
+    <div>
+      <span class="selo selo--info">Financeiro · Vendedor</span>
+      <h1 id="titulo-carteira">Carteira e Saques Pix</h1>
+      <p class="texto-suave mb-0">
+        Acompanhe o saldo líquido das suas vendas, a retenção transparente da plataforma e solicite repasses via Pix.
+      </p>
+    </div>
+    <button type="button" class="botao botao--secundario" (click)="carregar()">Atualizar saldo</button>
+  </header>
+
+  @if (carregando() && !resumo()) {
+    <div class="cartao">Carregando extrato financeiro…</div>
+  } @else if (resumo(); as r) {
+    <div class="carteira__painel-topo">
+      <article class="carteira__saldo-card">
+        <div class="carteira__saldo-topo">
+          <span class="mono">SALDO DISPONÍVEL PARA SAQUE</span>
+          <span class="carteira__taxa-pill mono">TAXA SITE: {{ r.taxaPlataformaPercentual }}% · REPASSE: {{ 100 - r.taxaPlataformaPercentual }}%</span>
+        </div>
+        <strong class="carteira__saldo-valor mono">{{ formatarReais(r.saldoDisponivel) }}</strong>
+        <dl class="carteira__saldo-sub">
+          <div>
+            <dt>Bruto vendido</dt>
+            <dd class="mono">{{ formatarReais(r.totalBrutoVendido) }}</dd>
+          </div>
+          <div>
+            <dt>Taxas retidas</dt>
+            <dd class="mono">{{ formatarReais(r.totalTaxasPlataforma) }}</dd>
+          </div>
+          <div>
+            <dt>Líquido acumulado</dt>
+            <dd class="mono">{{ formatarReais(r.totalLiquidoGanho) }}</dd>
+          </div>
+          <div>
+            <dt>Total já sacado</dt>
+            <dd class="mono">{{ formatarReais(r.totalSacado) }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="cartao carteira__acao-saque">
+        <h2 class="cartao__titulo">Solicitar Saque Pix</h2>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="chavePix">Chave Pix de destino</label>
+          <div class="linha">
+            <input
+              id="chavePix"
+              type="text"
+              [(ngModel)]="chavePixInput"
+              placeholder="CPF, CNPJ, E-mail, Telefone ou Chave Aleatória"
+            />
+            <button
+              type="button"
+              class="botao botao--secundario"
+              [disabled]="salvandoChave()"
+              (click)="salvarChavePix()"
+            >
+              {{ salvandoChave() ? 'Salvando…' : 'Salvar chave' }}
+            </button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="valorSaque">Valor do saque (R$)</label>
+          <div class="linha">
+            <input
+              id="valorSaque"
+              type="number"
+              min="10"
+              step="0.01"
+              [(ngModel)]="valorSaqueInput"
+              placeholder="Mínimo R$ 10,00"
+            />
+            <button
+              type="button"
+              class="botao botao--discreto"
+              (click)="preencherSaldoTotal()"
+              [disabled]="r.saldoDisponivel < 10"
+            >
+              Sacar tudo
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="botao botao--primario botao--bloco"
+          [disabled]="solicitandoSaque() || r.saldoDisponivel < 10"
+          (click)="solicitarSaque()"
+        >
+          {{ solicitandoSaque() ? 'Processando solicitação…' : 'Solicitar transferência Pix' }}
+        </button>
+        @if (r.totalEmProcessamento > 0) {
+          <p class="texto-pequeno texto-suave mt-2 mb-0 mono">
+            Em processamento: {{ formatarReais(r.totalEmProcessamento) }}
+          </p>
+        }
+      </article>
+    </div>
+
+    <div class="carteira__tabelas">
+      <section class="cartao">
+        <h2 class="cartao__titulo">Recebimentos de Vendas (Split Aplicado)</h2>
+        @if (r.recebimentos.length === 0) {
+          <p class="texto-suave texto-pequeno mb-0">
+            Nenhum pagamento Pix aprovado ainda. Assim que um comprador pagar uma proposta aceita, seu saldo líquido (92%) é creditado aqui automaticamente.
+          </p>
+        } @else {
+          <div class="carteira__tabela-wrap">
+            <table class="carteira__tabela">
+              <thead>
+                <tr>
+                  <th>Proposta</th>
+                  <th>Valor Bruto</th>
+                  <th>Taxa ({{ r.taxaPlataformaPercentual }}%)</th>
+                  <th>Líquido Creditado</th>
+                  <th>Data</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (rec of r.recebimentos; track rec.id) {
+                  <tr>
+                    <td class="mono">#{{ rec.propostaId }}</td>
+                    <td class="mono">{{ formatarReais(rec.valorTotal) }}</td>
+                    <td class="mono texto-suave">- {{ formatarReais(rec.valorTaxaPlataforma ?? 0) }}</td>
+                    <td class="mono carteira__credito">+ {{ formatarReais(rec.valorLiquidoVendedor ?? rec.valorTotal) }}</td>
+                    <td class="mono texto-pequeno">{{ formatarDataHora(rec.dataCriacao) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <section class="cartao">
+        <h2 class="cartao__titulo">Histórico de Saques Pix</h2>
+        @if (r.saques.length === 0) {
+          <p class="texto-suave texto-pequeno mb-0">Nenhuma solicitação de saque registrada.</p>
+        } @else {
+          <div class="carteira__tabela-wrap">
+            <table class="carteira__tabela">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Valor</th>
+                  <th>Chave Pix</th>
+                  <th>Status</th>
+                  <th>Comprovante</th>
+                  <th>Data</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of r.saques; track s.id) {
+                  <tr>
+                    <td class="mono">#{{ s.id }}</td>
+                    <td class="mono"><strong>{{ formatarReais(s.valor) }}</strong></td>
+                    <td class="mono texto-pequeno">{{ s.chavePix }}</td>
+                    <td>
+                      <span
+                        class="selo"
+                        [class.selo--sucesso]="s.status === 'CONCLUIDO'"
+                        [class.selo--aviso]="s.status === 'SOLICITADO' || s.status === 'PROCESSANDO'"
+                        [class.selo--erro]="s.status === 'REJEITADO'"
+                      >
+                        {{ s.status }}
+                      </span>
+                    </td>
+                    <td class="mono texto-pequeno">{{ s.comprovanteRef || 'Aguardando' }}</td>
+                    <td class="mono texto-pequeno">{{ formatarDataHora(s.dataSolicitacao) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    </div>
+  }
+</section>

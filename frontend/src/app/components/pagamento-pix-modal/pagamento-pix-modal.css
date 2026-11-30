@@ -54,7 +54,20 @@
 .pix-modal__valor {
   display: block;
   font-size: 1.4rem;
-  color: var(--cor-primaria, #0f766e);
+  color: var(--cor-primaria-escura);
+}
+
+.pix-modal__split {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  font-size: 0.75rem;
+  color: var(--cor-texto-suave);
+  padding: 6px 10px;
+  background: var(--cor-superficie-suave);
+  border-radius: var(--raio-sm);
+  border: 1px solid var(--cor-borda);
 }
 
 .pix-modal__qr {

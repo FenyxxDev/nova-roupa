@@ -9,5 +9,9 @@ public record AdminResumoDTO(
         long totalPropostas,
         long pagamentosAprovados,
         long pagamentosPendentes,
-        double volumeFinanceiroAprovado
+        double volumeFinanceiroAprovado,
+        double receitaPlataforma,
+        double totalRepassadoVendedores,
+        long saquesPendentes,
+        double taxaPlataformaPercentual
 ) {}

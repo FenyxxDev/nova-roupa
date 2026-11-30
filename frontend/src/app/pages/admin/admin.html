@@ -1,9 +1,9 @@
 <section class="container admin" aria-labelledby="titulo-admin">
   <header class="admin__cabecalho">
     <div>
-      <p class="selo selo--info">Backoffice</p>
+      <span class="selo selo--info">Backoffice · Conciliação</span>
       <h1 id="titulo-admin">Painel Administrativo</h1>
-      <p class="texto-suave">Moderação de contas, gestão de anúncios e auditoria financeira Pix.</p>
+      <p class="texto-suave mb-0">Moderação de contas, gestão de anúncios, receitas de comissão e repasses Pix.</p>
     </div>
     <button type="button" class="botao botao--secundario" (click)="carregarTudo()">Atualizar</button>
   </header>
@@ -11,52 +11,40 @@
   @if (resumo(); as r) {
     <div class="admin__kpis">
       <article class="cartao admin__kpi">
+        <span class="texto-pequeno texto-suave">Receita do Site ({{ r.taxaPlataformaPercentual }}%)</span>
+        <strong class="admin__kpi-valor mono">{{ formatarReais(r.receitaPlataforma) }}</strong>
+        <span class="texto-pequeno texto-suave mono">Bruto: {{ formatarReais(r.volumeFinanceiroAprovado) }}</span>
+      </article>
+      <article class="cartao admin__kpi">
+        <span class="texto-pequeno texto-suave">Repasse aos Vendedores</span>
+        <strong class="mono">{{ formatarReais(r.totalRepassadoVendedores) }}</strong>
+        <span class="texto-pequeno texto-suave mono">{{ r.saquesPendentes }} saque(s) pendente(s)</span>
+      </article>
+      <article class="cartao admin__kpi">
         <span class="texto-pequeno texto-suave">Usuários Ativos</span>
-        <strong>{{ r.usuariosAtivos }} / {{ r.totalUsuarios }}</strong>
+        <strong class="mono">{{ r.usuariosAtivos }} / {{ r.totalUsuarios }}</strong>
+        <span class="texto-pequeno texto-suave">{{ r.totalPropostas }} proposta(s)</span>
       </article>
       <article class="cartao admin__kpi">
         <span class="texto-pequeno texto-suave">Lotes Disponíveis</span>
-        <strong>{{ r.lotesDisponiveis }} / {{ r.totalLotes }}</strong>
-      </article>
-      <article class="cartao admin__kpi">
-        <span class="texto-pequeno texto-suave">Propostas Totais</span>
-        <strong>{{ r.totalPropostas }}</strong>
-      </article>
-      <article class="cartao admin__kpi">
-        <span class="texto-pequeno texto-suave">Volume Pix Aprovado</span>
-        <strong class="admin__kpi-valor">{{ formatarReais(r.volumeFinanceiroAprovado) }}</strong>
-        <span class="texto-pequeno texto-suave">{{ r.pagamentosAprovados }} aprovado(s) · {{ r.pagamentosPendentes }} pendente(s)</span>
+        <strong class="mono">{{ r.lotesDisponiveis }} / {{ r.totalLotes }}</strong>
+        <span class="texto-pequeno texto-suave mono">{{ r.pagamentosAprovados }} Pix aprovado(s)</span>
       </article>
     </div>
   }
 
   <div class="admin__abas" role="tablist">
-    <button
-      type="button"
-      role="tab"
-      class="botao botao--discreto"
-      [class.admin__aba--ativa]="aba() === 'usuarios'"
-      (click)="selecionarAba('usuarios')"
-    >
+    <button type="button" role="tab" class="botao botao--discreto" [class.admin__aba--ativa]="aba() === 'usuarios'" (click)="selecionarAba('usuarios')">
       Usuários ({{ usuarios().length }})
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="botao botao--discreto"
-      [class.admin__aba--ativa]="aba() === 'lotes'"
-      (click)="selecionarAba('lotes')"
-    >
+    <button type="button" role="tab" class="botao botao--discreto" [class.admin__aba--ativa]="aba() === 'lotes'" (click)="selecionarAba('lotes')">
       Lotes ({{ lotes().length }})
     </button>
-    <button
-      type="button"
-      role="tab"
-      class="botao botao--discreto"
-      [class.admin__aba--ativa]="aba() === 'pagamentos'"
-      (click)="selecionarAba('pagamentos')"
-    >
+    <button type="button" role="tab" class="botao botao--discreto" [class.admin__aba--ativa]="aba() === 'pagamentos'" (click)="selecionarAba('pagamentos')">
       Pagamentos Pix ({{ pagamentos().length }})
+    </button>
+    <button type="button" role="tab" class="botao botao--discreto" [class.admin__aba--ativa]="aba() === 'saques'" (click)="selecionarAba('saques')">
+      Saques Vendedores ({{ saques().length }})
     </button>
   </div>
 
@@ -76,11 +64,11 @@
         <tbody>
           @for (u of usuarios(); track u.id) {
             <tr>
-              <td>#{{ u.id }}</td>
+              <td class="mono">#{{ u.id }}</td>
               <td><strong>{{ u.username }}</strong></td>
               <td>
                 {{ u.nomeCompleto }}
-                <div class="texto-pequeno texto-suave">{{ u.email || '—' }}</div>
+                <div class="texto-pequeno texto-suave mono">{{ u.email || '—' }}</div>
               </td>
               <td><span class="selo selo--neutro">{{ u.tipoPerfil }}</span></td>
               <td>
@@ -120,9 +108,9 @@
         <tbody>
           @for (l of lotes(); track l.id) {
             <tr>
-              <td>#{{ l.id }}</td>
+              <td class="mono">#{{ l.id }}</td>
               <td><strong>{{ l.tipoTecido }}</strong> · {{ l.corPredominante }}</td>
-              <td>{{ l.pesoKg }} kg</td>
+              <td class="mono">{{ l.pesoKg }} kg</td>
               <td>{{ l.localizacao }}</td>
               <td><span class="selo selo--info">{{ l.status }}</span></td>
               <td>
@@ -139,7 +127,7 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (aba() === 'pagamentos') {
     <div class="cartao admin__tabela-wrap">
       @if (pagamentos().length === 0) {
         <p class="texto-suave mb-0">Nenhuma transação Pix registrada até o momento.</p>
@@ -150,7 +138,9 @@
               <th>ID</th>
               <th>Proposta</th>
               <th>Gateway / Ref</th>
-              <th>Valor</th>
+              <th>Bruto</th>
+              <th>Taxa Site</th>
+              <th>Líquido Vendedor</th>
               <th>Status</th>
               <th>Data</th>
             </tr>
@@ -158,13 +148,15 @@
           <tbody>
             @for (p of pagamentos(); track p.id) {
               <tr>
-                <td>#{{ p.id }}</td>
-                <td>Proposta #{{ p.propostaId }}</td>
+                <td class="mono">#{{ p.id }}</td>
+                <td class="mono">#{{ p.propostaId }}</td>
                 <td>
                   <strong>{{ p.gateway }}</strong>
-                  <div class="texto-pequeno texto-suave">{{ p.idExterno || '—' }}</div>
+                  <div class="texto-pequeno texto-suave mono">{{ p.idExterno || '—' }}</div>
                 </td>
-                <td><strong>{{ formatarReais(p.valorTotal) }}</strong></td>
+                <td class="mono">{{ formatarReais(p.valorTotal) }}</td>
+                <td class="mono">{{ formatarReais(p.valorTaxaPlataforma ?? 0) }}</td>
+                <td class="mono"><strong>{{ formatarReais(p.valorLiquidoVendedor ?? p.valorTotal) }}</strong></td>
                 <td>
                   <span
                     class="selo"
@@ -175,7 +167,62 @@
                     {{ p.status }}
                   </span>
                 </td>
-                <td>{{ formatarDataHora(p.dataCriacao) }}</td>
+                <td class="mono texto-pequeno">{{ formatarDataHora(p.dataCriacao) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  } @else {
+    <div class="cartao admin__tabela-wrap">
+      @if (saques().length === 0) {
+        <p class="texto-suave mb-0">Nenhuma solicitação de saque registrada.</p>
+      } @else {
+        <table class="admin__tabela">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Vendedor</th>
+              <th>Valor</th>
+              <th>Chave Pix</th>
+              <th>Status</th>
+              <th>Data</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (s of saques(); track s.id) {
+              <tr>
+                <td class="mono">#{{ s.id }}</td>
+                <td><strong>{{ s.vendedor }}</strong></td>
+                <td class="mono"><strong>{{ formatarReais(s.valor) }}</strong></td>
+                <td class="mono texto-pequeno">{{ s.chavePix }}</td>
+                <td>
+                  <span
+                    class="selo"
+                    [class.selo--sucesso]="s.status === 'CONCLUIDO'"
+                    [class.selo--aviso]="s.status === 'SOLICITADO' || s.status === 'PROCESSANDO'"
+                    [class.selo--erro]="s.status === 'REJEITADO'"
+                  >
+                    {{ s.status }}
+                  </span>
+                </td>
+                <td class="mono texto-pequeno">{{ formatarDataHora(s.dataSolicitacao) }}</td>
+                <td>
+                  @if (s.status === 'SOLICITADO' || s.status === 'PROCESSANDO') {
+                    <div class="linha">
+                      <button type="button" class="botao botao--primario" (click)="processarSaque(s, 'CONCLUIDO')">
+                        Aprovar Pix
+                      </button>
+                      <button type="button" class="botao botao--secundario" (click)="processarSaque(s, 'REJEITADO')">
+                        Rejeitar
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="mono texto-pequeno texto-suave">{{ s.comprovanteRef || 'Finalizado' }}</span>
+                  }
+                </td>
               </tr>
             }
           </tbody>

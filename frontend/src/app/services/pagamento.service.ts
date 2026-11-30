@@ -11,6 +11,9 @@ export interface PagamentoPix {
   readonly gateway: 'MERCADO_PAGO' | 'SANDBOX_PIX' | string;
   readonly idExterno?: string;
   readonly valorTotal: number;
+  readonly taxaPlataformaPercentual?: number;
+  readonly valorTaxaPlataforma?: number;
+  readonly valorLiquidoVendedor?: number;
   readonly status: StatusPagamento;
   readonly qrCodeCopiaCola?: string;
   readonly qrCodeBase64?: string;

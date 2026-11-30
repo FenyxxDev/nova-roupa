@@ -18,6 +18,8 @@ services:
         value: https://nova-roupa.vercel.app
       - key: FRONTEND_URL
         value: https://nova-roupa.vercel.app
+      - key: TAXA_PLATAFORMA_PERCENTUAL
+        value: "8.0"
       - key: MERCADO_PAGO_ACCESS_TOKEN
         sync: false
       - key: MERCADO_PAGO_WEBHOOK_URL

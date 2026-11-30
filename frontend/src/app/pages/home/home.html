@@ -1,65 +1,133 @@
 <section class="heroi" aria-labelledby="titulo-heroi">
-  <div class="container heroi__conteudo">
-    <p class="selo selo--info">Economia circular têxtil</p>
-    <h1 id="titulo-heroi">
-      Retalhos que sobrariam no lixo viram matéria-prima para novas coleções
-    </h1>
-    <p class="heroi__texto">
-      A Nova Roupa conecta confecções que geram excedentes de tecido a artesãos e
-      pequenas marcas que precisam de matéria-prima com preço justo, origem rastreada
-      e impacto socioambiental medido.
-    </p>
-    <div class="linha">
-      @if (!autenticado()) {
-        <a class="botao botao--primario" routerLink="/login">Entrar na plataforma</a>
-        <a class="botao botao--secundario" routerLink="/catalogo">Explorar catálogo</a>
-      } @else {
-        <a class="botao botao--primario" routerLink="/catalogo">Explorar catálogo</a>
-        <a class="botao botao--secundario" routerLink="/dashboard">Ver impacto</a>
+  <div class="container heroi__grade">
+    <div class="heroi__principal">
+      <div class="heroi__etiqueta">
+        <span class="heroi__ponto" aria-hidden="true"></span>
+        <span>INFRAESTRUTURA B2B · ECONOMIA CIRCULAR TÊXTIL</span>
+      </div>
+      <h1 id="titulo-heroi" class="heroi__titulo">
+        Liquidação industrial de sobras têxteis com rastreio ESG e repasse Pix.
+      </h1>
+      <p class="heroi__texto">
+        A Nova Roupa conecta confecções com excedentes de corte a ateliês e marcas independentes.
+        Negociação direta por quilo, cálculo de frete integrado via ViaCEP, liquidação Pix com
+        split automático (92% vendedor / 8% plataforma) e saque sob demanda.
+      </p>
+
+      <div class="heroi__acoes">
+        @if (!autenticado()) {
+          <a class="botao botao--destaque-escuro" routerLink="/cadastro">Criar conta empresarial</a>
+          <a class="botao botao--borda-escura" routerLink="/catalogo">Explorar lotes ativos</a>
+        } @else {
+          <a class="botao botao--destaque-escuro" routerLink="/catalogo">Explorar lotes ativos</a>
+          <a class="botao botao--borda-escura" routerLink="/dashboard">Painel de impacto ESG</a>
+        }
+      </div>
+
+      @if (autenticado()) {
+        <p class="heroi__sessao mono">
+          Sessão autenticada · operador: <strong>{{ username() }}</strong>
+        </p>
       }
     </div>
-    @if (autenticado()) {
-      <p class="texto-pequeno texto-suave mt-4">
-        Sessão ativa como <strong>{{ username() }}</strong>.
-      </p>
-    }
+
+    <aside class="heroi__painel" aria-label="Especificação operacional da plataforma">
+      <header class="heroi__painel-topo">
+        <span class="mono">PROTOCOLO DE LIQUIDAÇÃO</span>
+        <span class="heroi__status mono">ONLINE</span>
+      </header>
+
+      <dl class="heroi__metricas">
+        <div class="heroi__metrica">
+          <dt>Repasse líquido ao vendedor</dt>
+          <dd class="mono heroi__metrica-destaque">92,0%</dd>
+        </div>
+        <div class="heroi__metrica">
+          <dt>Taxa da plataforma</dt>
+          <dd class="mono">8,0%</dd>
+        </div>
+        <div class="heroi__metrica">
+          <dt>Liquidação financeira</dt>
+          <dd class="mono">Pix · D+0</dd>
+        </div>
+        <div class="heroi__metrica">
+          <dt>Fator de carbono evitado</dt>
+          <dd class="mono">1,5 kg CO₂e/kg</dd>
+        </div>
+      </dl>
+
+      <div class="heroi__pipeline">
+        <div class="heroi__etapa">
+          <span class="heroi__num mono">01</span>
+          <div>
+            <strong>Publicação auditada</strong>
+            <p>Peso em kg, metragem, composição têxtil e galeria persistente.</p>
+          </div>
+        </div>
+        <div class="heroi__etapa">
+          <span class="heroi__num mono">02</span>
+          <div>
+            <strong>Negociação e frete</strong>
+            <p>Propostas, contrapropostas, chat interno e cotação ViaCEP.</p>
+          </div>
+        </div>
+        <div class="heroi__etapa">
+          <span class="heroi__num mono">03</span>
+          <div>
+            <strong>Checkout Pix e saque</strong>
+            <p>QR Code Mercado Pago, crédito automático na carteira e saque Pix.</p>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 </section>
 
-<section class="container mt-6" aria-labelledby="titulo-pilares">
-  <h2 id="titulo-pilares">Como funciona</h2>
-  <div class="grade grade--3 mt-4">
-    <article class="cartao">
-      <h3 class="cartao__titulo">1. A confecção publica</h3>
-      <p class="texto-suave mb-0">
-        O vendedor descreve o lote — tipo de tecido, peso, cor predominante, preço base
-        e fotos — e define a localização de retirada.
-      </p>
-    </article>
-    <article class="cartao">
-      <h3 class="cartao__titulo">2. O artesão negocia</h3>
-      <p class="texto-suave mb-0">
-        O comprador filtra o catálogo, envia uma proposta com valor por quilo e
-        quantidade desejada, e acompanha a resposta do vendedor.
-      </p>
-    </article>
-    <article class="cartao">
-      <h3 class="cartao__titulo">3. O impacto é medido</h3>
-      <p class="texto-suave mb-0">
-        Cada negociação concluída alimenta o painel de impacto: quilos reaproveitados,
-        produtores beneficiados e estimativa de CO₂ evitado.
-      </p>
-    </article>
-  </div>
-</section>
+<section class="container secao-arquitetura" aria-labelledby="titulo-operacao">
+  <header class="secao-cabecalho">
+    <span class="selo selo--info">Arquitetura operacional</span>
+    <h2 id="titulo-operacao">Construída para operação real de ponta a ponta</h2>
+    <p class="texto-suave secao-sub">
+      Fluxo completo de marketplace industrial sem intermediários manuais — da publicação do lote ao repasse bancário.
+    </p>
+  </header>
 
-<section class="container mt-6" aria-labelledby="titulo-transparencia">
-  <div class="cartao">
-    <h2 id="titulo-transparencia" class="cartao__titulo">Transparência desde o primeiro dia</h2>
-    <ul class="lista-checagem">
-      <li>Autenticação com JWT e perfis distintos para comprador, vendedor e administrador.</li>
-      <li>Regras de negócio validadas no servidor: piso de 50% do preço base por quilo.</li>
-      <li>Avaliação mútua depois de cada negociação concluída, com bloqueio de duplicidade.</li>
-    </ul>
+  <div class="bento-operacao">
+    <article class="bento-card bento-card--largo">
+      <span class="bento-tag mono">FINTECH · SPLIT AUTOMÁTICO</span>
+      <h3>Carteira do vendedor com saque Pix</h3>
+      <p class="texto-suave">
+        Cada venda aprovada via Pix realiza o split automaticamente: 92% são creditados no saldo disponível do
+        vendedor e 8% ficam retidos como comissão operacional da plataforma. O vendedor cadastra sua chave Pix e
+        solicita o saque diretamente no painel.
+      </p>
+    </article>
+
+    <article class="bento-card">
+      <span class="bento-tag mono">SEGURANÇA · RBAC + JWT</span>
+      <h3>Contas, perfis e auditoria</h3>
+      <p class="texto-suave">
+        Autenticação stateless JWT com senhas BCrypt, proteção contra força bruta, recuperação de senha via
+        token SHA-256 e painel administrativo para moderação de contas e lotes.
+      </p>
+    </article>
+
+    <article class="bento-card">
+      <span class="bento-tag mono">TEMPO REAL · SSE</span>
+      <h3>Chat interno e notificações</h3>
+      <p class="texto-suave">
+        Comunicação registrada por proposta entre comprador e vendedor, alertas instantâneos via Server-Sent Events
+        e confirmação transacional por e-mail SMTP.
+      </p>
+    </article>
+
+    <article class="bento-card bento-card--largo">
+      <span class="bento-tag mono">LOGÍSTICA &amp; ESG</span>
+      <h3>Cotação ViaCEP e métrica verificável de carbono</h3>
+      <p class="texto-suave">
+        Escolha entre retirada presencial ou envio com cálculo automático de endereço e frete via ViaCEP. Cada
+        lote finalizado atualiza o indicador público de quilos reaproveitados e emissões de CO₂ evitadas.
+      </p>
+    </article>
   </div>
 </section>

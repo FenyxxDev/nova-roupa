@@ -53,6 +53,7 @@ public class PagamentoMercadoPagoService {
     private final HttpClient httpClient;
     private final String accessToken;
     private final String notificationUrl;
+    private final double taxaPlataformaPercentual;
 
     public PagamentoMercadoPagoService(
             PagamentoRepository pagamentoRepository,
@@ -61,7 +62,8 @@ public class PagamentoMercadoPagoService {
             NotificacaoRealtimeService notificacoes,
             ObjectMapper objectMapper,
             @Value("${app.pagamento.mercado-pago.access-token:}") String accessToken,
-            @Value("${app.pagamento.mercado-pago.webhook-url:}") String notificationUrl) {
+            @Value("${app.pagamento.mercado-pago.webhook-url:}") String notificationUrl,
+            @Value("${app.pagamento.taxa-plataforma-percentual:8.0}") double taxaPlataformaPercentual) {
         this.pagamentoRepository = pagamentoRepository;
         this.propostaRepository = propostaRepository;
         this.usuarioRepository = usuarioRepository;
@@ -69,6 +71,7 @@ public class PagamentoMercadoPagoService {
         this.objectMapper = objectMapper;
         this.accessToken = accessToken;
         this.notificationUrl = notificationUrl;
+        this.taxaPlataformaPercentual = taxaPlataformaPercentual;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
                 .build();
@@ -112,6 +115,7 @@ public class PagamentoMercadoPagoService {
         } else {
             pagamento = criarSandboxPix(proposta, pagador, valorTotal, idempotencyKey);
         }
+        aplicarSplitComissao(pagamento);
 
         return PagamentoResponseDTO.de(pagamentoRepository.save(pagamento));
     }
@@ -202,27 +206,50 @@ public class PagamentoMercadoPagoService {
         }
     }
 
+    private void aplicarSplitComissao(Pagamento pagamento) {
+        double percentual = Math.max(0.0, Math.min(50.0, taxaPlataformaPercentual));
+        double total = pagamento.getValorTotal();
+        double taxa = Math.round(total * (percentual / 100.0) * 100.0) / 100.0;
+        double liquido = Math.round((total - taxa) * 100.0) / 100.0;
+        pagamento.setTaxaPlataformaPercentual(percentual);
+        pagamento.setValorTaxaPlataforma(taxa);
+        pagamento.setValorLiquidoVendedor(liquido);
+    }
+
     private void aprovarPagamento(Pagamento pagamento) {
         pagamento.setStatus(StatusPagamento.APROVADO);
+        if (pagamento.getValorLiquidoVendedor() <= 0.0) {
+            aplicarSplitComissao(pagamento);
+        }
+
         PropostaNegociacao proposta = pagamento.getProposta();
         proposta.setStatus(StatusPropostaNegociacao.CONCLUIDA);
         propostaRepository.save(proposta);
+
+        Usuario vendedor = proposta.getLote().getVendedor();
+        if (!pagamento.isRepassadoVendedor()) {
+            vendedor.setSaldoDisponivel(vendedor.getSaldoDisponivel() + pagamento.getValorLiquidoVendedor());
+            usuarioRepository.save(vendedor);
+            pagamento.setRepassadoVendedor(true);
+        }
 
         Map<String, Object> dados = new HashMap<>();
         dados.put("pagamentoId", pagamento.getId());
         dados.put("propostaId", proposta.getId());
         dados.put("valorTotal", pagamento.getValorTotal());
+        dados.put("valorLiquidoVendedor", pagamento.getValorLiquidoVendedor());
+        dados.put("valorTaxaPlataforma", pagamento.getValorTaxaPlataforma());
 
         notificacoes.publicar(proposta.getComprador().getUsername(), "pagamento-aprovado",
                 String.format(Locale.forLanguageTag("pt-BR"),
-                        "Pagamento Pix de R$ %.2f aprovado! Negociação #%d concluída.",
+                        "Pagamento Pix de R$ %.2f aprovado. Negociação #%d concluída.",
                         pagamento.getValorTotal(), proposta.getId()),
                 dados);
 
-        notificacoes.publicar(proposta.getLote().getVendedor().getUsername(), "pagamento-aprovado",
+        notificacoes.publicar(vendedor.getUsername(), "pagamento-aprovado",
                 String.format(Locale.forLanguageTag("pt-BR"),
-                        "Você recebeu o pagamento Pix de R$ %.2f da proposta #%d!",
-                        pagamento.getValorTotal(), proposta.getId()),
+                        "Crédito de R$ %.2f liberado na sua Carteira (Proposta #%d, taxa de %.1f%% aplicada).",
+                        pagamento.getValorLiquidoVendedor(), proposta.getId(), pagamento.getTaxaPlataformaPercentual()),
                 dados);
     }
 

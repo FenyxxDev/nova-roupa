@@ -55,6 +55,7 @@ app:
   frontend:
     url: ${FRONTEND_URL:http://localhost:4200}
   pagamento:
+    taxa-plataforma-percentual: ${TAXA_PLATAFORMA_PERCENTUAL:8.0}
     mercado-pago:
       access-token: ${MERCADO_PAGO_ACCESS_TOKEN:}
       webhook-url: ${MERCADO_PAGO_WEBHOOK_URL:}

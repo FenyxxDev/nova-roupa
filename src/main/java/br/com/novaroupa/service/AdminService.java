@@ -3,15 +3,19 @@ package br.com.novaroupa.service;
 import br.com.novaroupa.dto.AdminResumoDTO;
 import br.com.novaroupa.dto.LoteResponseDTO;
 import br.com.novaroupa.dto.PagamentoResponseDTO;
+import br.com.novaroupa.dto.SaqueResponseDTO;
 import br.com.novaroupa.dto.UsuarioDTO;
 import br.com.novaroupa.model.LoteRetalho;
 import br.com.novaroupa.model.StatusLote;
 import br.com.novaroupa.model.StatusPagamento;
+import br.com.novaroupa.model.StatusSaque;
 import br.com.novaroupa.model.Usuario;
 import br.com.novaroupa.repository.LoteRetalhoRepository;
 import br.com.novaroupa.repository.PagamentoRepository;
 import br.com.novaroupa.repository.PropostaNegociacaoRepository;
+import br.com.novaroupa.repository.SaqueVendedorRepository;
 import br.com.novaroupa.repository.UsuarioRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -20,7 +24,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
-/** Regras de moderação e auditoria gerencial exclusivas do perfil ADMIN. */
+/** Regras de moderação, conciliação financeira e auditoria exclusivas do perfil ADMIN. */
 @Service
 public class AdminService {
 
@@ -28,15 +32,24 @@ public class AdminService {
     private final LoteRetalhoRepository loteRepository;
     private final PropostaNegociacaoRepository propostaRepository;
     private final PagamentoRepository pagamentoRepository;
+    private final SaqueVendedorRepository saqueRepository;
+    private final CarteiraService carteiraService;
+    private final double taxaPlataformaPercentual;
 
     public AdminService(UsuarioRepository usuarioRepository,
                         LoteRetalhoRepository loteRepository,
                         PropostaNegociacaoRepository propostaRepository,
-                        PagamentoRepository pagamentoRepository) {
+                        PagamentoRepository pagamentoRepository,
+                        SaqueVendedorRepository saqueRepository,
+                        CarteiraService carteiraService,
+                        @Value("${app.pagamento.taxa-plataforma-percentual:8.0}") double taxaPlataformaPercentual) {
         this.usuarioRepository = usuarioRepository;
         this.loteRepository = loteRepository;
         this.propostaRepository = propostaRepository;
         this.pagamentoRepository = pagamentoRepository;
+        this.saqueRepository = saqueRepository;
+        this.carteiraService = carteiraService;
+        this.taxaPlataformaPercentual = taxaPlataformaPercentual;
     }
 
     @Transactional(readOnly = true)
@@ -55,7 +68,11 @@ public class AdminService {
                 propostaRepository.count(),
                 pagamentoRepository.countByStatus(StatusPagamento.APROVADO),
                 pagamentoRepository.countByStatus(StatusPagamento.PENDENTE),
-                pagamentoRepository.sumValorTotalByStatus(StatusPagamento.APROVADO)
+                pagamentoRepository.sumValorTotalByStatus(StatusPagamento.APROVADO),
+                pagamentoRepository.sumTaxaPlataformaByStatus(StatusPagamento.APROVADO),
+                pagamentoRepository.sumValorLiquidoVendedorByStatus(StatusPagamento.APROVADO),
+                saqueRepository.countByStatus(StatusSaque.SOLICITADO),
+                taxaPlataformaPercentual
         );
     }
 
@@ -101,5 +118,15 @@ public class AdminService {
                 .stream()
                 .map(PagamentoResponseDTO::de)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<SaqueResponseDTO> listarSaques() {
+        return carteiraService.listarTodosSaques();
+    }
+
+    @Transactional
+    public SaqueResponseDTO processarSaque(Long saqueId, StatusSaque status, String observacao) {
+        return carteiraService.processarSaqueAdmin(saqueId, status, observacao);
     }
 }

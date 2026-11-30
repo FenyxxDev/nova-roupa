@@ -3,8 +3,15 @@
 <header class="cabecalho">
   <div class="container cabecalho__interno">
     <a class="marca" routerLink="/" (click)="fecharMenu()">
-      <span class="marca__simbolo" aria-hidden="true">NR</span>
+      <span class="marca__simbolo" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+          <path d="M2 17l10 5 10-5"/>
+          <path d="M2 12l10 5 10-5"/>
+        </svg>
+      </span>
       <span class="marca__texto">Nova Roupa</span>
+      <span class="marca__sub">B2B</span>
     </a>
 
     <button
@@ -14,7 +21,11 @@
       [attr.aria-expanded]="menuAberto()"
       aria-controls="menu-principal"
     >
-      <span aria-hidden="true">☰</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
       <span class="visualmente-oculto">Abrir ou fechar o menu de navegação</span>
     </button>
 
@@ -26,71 +37,32 @@
     >
       <ul class="navegacao__lista">
         <li>
-          <a
-            routerLink="/"
-            routerLinkActive="navegacao__link--ativo"
-            ariaCurrentWhenActive="page"
-            (click)="fecharMenu()"
-            >Início</a
-          >
+          <a routerLink="/" routerLinkActive="navegacao__link--ativo" [routerLinkActiveOptions]="{ exact: true }" (click)="fecharMenu()">Início</a>
         </li>
         <li>
-          <a
-            routerLink="/catalogo"
-            routerLinkActive="navegacao__link--ativo"
-            ariaCurrentWhenActive="page"
-            (click)="fecharMenu()"
-            >Catálogo</a
-          >
+          <a routerLink="/catalogo" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Catálogo</a>
         </li>
         <li>
-          <a
-            routerLink="/dashboard"
-            routerLinkActive="navegacao__link--ativo"
-            ariaCurrentWhenActive="page"
-            (click)="fecharMenu()"
-            >Impacto</a
-          >
+          <a routerLink="/dashboard" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Impacto ESG</a>
         </li>
         @if (podePublicar()) {
           <li>
-            <a
-              routerLink="/lotes/novo"
-              routerLinkActive="navegacao__link--ativo"
-              ariaCurrentWhenActive="page"
-              (click)="fecharMenu()"
-              >Publicar lote</a
-            >
+            <a routerLink="/lotes/novo" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Publicar lote</a>
+          </li>
+          <li>
+            <a routerLink="/carteira" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Carteira</a>
           </li>
         }
         @if (autenticado()) {
           <li>
-            <a
-              routerLink="/propostas"
-              routerLinkActive="navegacao__link--ativo"
-              ariaCurrentWhenActive="page"
-              (click)="fecharMenu()"
-              >Propostas</a
-            >
+            <a routerLink="/propostas" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Negociações</a>
           </li>
           <li>
-            <a
-              routerLink="/perfil"
-              routerLinkActive="navegacao__link--ativo"
-              ariaCurrentWhenActive="page"
-              (click)="fecharMenu()"
-              >Meu perfil</a
-            >
+            <a routerLink="/perfil" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Perfil</a>
           </li>
           @if (isAdmin()) {
             <li>
-              <a
-                routerLink="/admin"
-                routerLinkActive="navegacao__link--ativo"
-                ariaCurrentWhenActive="page"
-                (click)="fecharMenu()"
-                >Admin</a
-              >
+              <a routerLink="/admin" routerLinkActive="navegacao__link--ativo" (click)="fecharMenu()">Admin</a>
             </li>
           }
         }
@@ -99,11 +71,11 @@
       <div class="navegacao__sessao">
         @if (autenticado()) {
           <app-notificacao-sino />
-          <span class="navegacao__usuario">Olá, {{ username() }}</span>
+          <span class="navegacao__usuario">{{ username() }}</span>
           <button type="button" class="botao botao--secundario" (click)="sair()">Sair</button>
         } @else {
-          <a class="botao botao--discreto" routerLink="/cadastro" (click)="fecharMenu()">Cadastrar</a>
-          <a class="botao botao--primario" routerLink="/login" (click)="fecharMenu()">Entrar</a>
+          <a class="botao botao--discreto" routerLink="/cadastro" (click)="fecharMenu()">Criar conta</a>
+          <a class="botao botao--primario" routerLink="/login" (click)="fecharMenu()">Acessar</a>
         }
       </div>
     </nav>
@@ -117,24 +89,27 @@
 <app-toast />
 
 <footer class="rodape">
-  <div class="container rodape__interno">
-    <div>
-      <p class="rodape__marca">Nova Roupa</p>
-      <p class="texto-pequeno mb-0">
-        Plataforma de reaproveitamento de retalhos têxteis entre confecções e artesãos.
-      </p>
+  <div class="container">
+    <div class="rodape__interno">
+      <div>
+        <p class="rodape__marca">Nova Roupa Exchange</p>
+        <p class="texto-pequeno mb-0" style="max-width: 46ch;">
+          Infraestrutura de economia circular têxtil para liquidação B2B de excedentes industriais,
+          com rastreabilidade de carbono e repasse financeiro via Pix.
+        </p>
+      </div>
+      <nav aria-label="Links institucionais">
+        <ul class="rodape__links">
+          <li><a routerLink="/">Início</a></li>
+          <li><a routerLink="/catalogo">Catálogo</a></li>
+          <li><a routerLink="/dashboard">Impacto ESG</a></li>
+          <li><a routerLink="/cadastro">Cadastrar empresa</a></li>
+        </ul>
+      </nav>
     </div>
-    <nav aria-label="Links institucionais">
-      <ul class="rodape__links">
-        <li><a routerLink="/">Início</a></li>
-        <li><a routerLink="/catalogo">Catálogo</a></li>
-        <li><a routerLink="/dashboard">Impacto</a></li>
-      </ul>
-    </nav>
-  </div>
-  <div class="container rodape__base">
-    <p class="texto-pequeno mb-0">
-      © {{ anoAtual }} Nova Roupa — projeto acadêmico Senac. Conteúdo demonstrativo.
-    </p>
+    <div class="rodape__base">
+      <span>© {{ anoAtual }} Nova Roupa · Plataforma de Economia Circular Têxtil</span>
+      <span>Liquidação Pix · API REST + SSE · Taxa transparente 8,0%</span>
+    </div>
   </div>
 </footer>

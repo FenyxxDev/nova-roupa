@@ -3,11 +3,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LoteResponse } from '../../models/lote-response.model';
 import { formatarDataHora, formatarReais } from '../../models/proposta.model';
 import { AdminResumo, AdminService } from '../../services/admin.service';
+import { SaqueItem, StatusSaque } from '../../services/carteira.service';
 import { NotificationService } from '../../services/notification.service';
 import { PagamentoPix } from '../../services/pagamento.service';
 import { UsuarioPerfil } from '../../services/usuario.service';
 
-type AbaAdmin = 'usuarios' | 'lotes' | 'pagamentos';
+type AbaAdmin = 'usuarios' | 'lotes' | 'pagamentos' | 'saques';
 
 @Component({
   selector: 'app-admin',
@@ -25,6 +26,7 @@ export class Admin {
   readonly usuarios = signal<readonly (UsuarioPerfil & { readonly ativo: boolean })[]>([]);
   readonly lotes = signal<readonly LoteResponse[]>([]);
   readonly pagamentos = signal<readonly PagamentoPix[]>([]);
+  readonly saques = signal<readonly SaqueItem[]>([]);
 
   readonly formatarReais = formatarReais;
   readonly formatarDataHora = formatarDataHora;
@@ -54,6 +56,10 @@ export class Admin {
       next: (lista) => this.pagamentos.set(lista),
       error: () => {},
     });
+    this.adminService.saques().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (lista) => this.saques.set(lista),
+      error: () => {},
+    });
   }
 
   selecionarAba(aba: AbaAdmin): void {
@@ -71,7 +77,7 @@ export class Admin {
           this.notificacoes.sucesso(
             atualizado.ativo
               ? `Usuário ${atualizado.username} reativado.`
-              : `Usuário ${atualizado.username} bloqueado com sucesso.`,
+              : `Usuário ${atualizado.username} bloqueado.`,
           );
           this.adminService.resumo().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((r) => this.resumo.set(r));
         },
@@ -90,6 +96,25 @@ export class Admin {
           this.adminService.resumo().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((r) => this.resumo.set(r));
         },
         error: () => this.notificacoes.erro('Erro ao moderar lote.'),
+      });
+  }
+
+  processarSaque(saque: SaqueItem, status: StatusSaque): void {
+    const observacao = status === 'CONCLUIDO' ? 'Repasse Pix confirmado pelo financeiro.' : 'Saque estornado pelo administrador.';
+    this.adminService
+      .processarSaque(saque.id, status, observacao)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (atualizado) => {
+          this.saques.set(this.saques().map((s) => (s.id === atualizado.id ? atualizado : s)));
+          this.notificacoes.sucesso(
+            status === 'CONCLUIDO'
+              ? `Saque #${atualizado.id} marcado como pago (${atualizado.comprovanteRef}).`
+              : `Saque #${atualizado.id} rejeitado e valor estornado ao vendedor.`,
+          );
+          this.adminService.resumo().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((r) => this.resumo.set(r));
+        },
+        error: () => this.notificacoes.erro('Erro ao processar solicitação de saque.'),
       });
   }
 }

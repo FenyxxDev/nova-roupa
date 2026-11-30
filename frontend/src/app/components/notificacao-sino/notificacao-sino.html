@@ -4,12 +4,15 @@
     class="sino-botao"
     (click)="alternar()"
     [attr.aria-expanded]="aberto()"
-    title="Notificações"
-    aria-label="Notificações"
+    title="Central de notificações"
+    aria-label="Central de notificações"
   >
-    <span class="sino-icone" aria-hidden="true">🔔</span>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
     @if (naoLidas() > 0) {
-      <span class="sino-badge" aria-label="{{ naoLidas() }} não lidas">{{ naoLidas() }}</span>
+      <span class="sino-badge mono" aria-label="{{ naoLidas() }} não lidas">{{ naoLidas() }}</span>
     }
   </button>
 
@@ -17,12 +20,17 @@
     <div class="sino-dropdown cartao" role="dialog" aria-label="Central de Notificações">
       <header class="sino-dropdown__topo">
         <h3 class="sino-dropdown__titulo">Notificações</h3>
-        <button type="button" class="sino-fechar" (click)="fechar()" title="Fechar">✕</button>
+        <button type="button" class="sino-fechar" (click)="fechar()" aria-label="Fechar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
       </header>
 
       <ul class="sino-lista">
         @if (feed().length === 0) {
-          <li class="sino-vazio texto-suave texto-pequeno">Nenhuma notificação encontrada.</li>
+          <li class="sino-vazio texto-suave texto-pequeno">Nenhuma notificação registrada.</li>
         } @else {
           @for (item of feed(); track item.id) {
             <li
@@ -32,7 +40,7 @@
             >
               <div class="sino-item__conteudo">
                 <p class="sino-item__mensagem">{{ item.mensagem }}</p>
-                <span class="sino-item__data">{{ formatarData(item.dataCriacao) }}</span>
+                <span class="sino-item__data mono">{{ formatarData(item.dataCriacao) }}</span>
               </div>
               @if (!item.lida) {
                 <button
@@ -40,8 +48,11 @@
                   class="sino-item__marcar"
                   (click)="marcarComoLida(item, $event)"
                   title="Marcar como lida"
+                  aria-label="Marcar como lida"
                 >
-                  ✓
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
                 </button>
               }
             </li>

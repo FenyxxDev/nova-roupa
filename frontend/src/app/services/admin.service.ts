@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoteResponse } from '../models/lote-response.model';
+import { SaqueItem, StatusSaque } from './carteira.service';
 import { PagamentoPix } from './pagamento.service';
 import { UsuarioPerfil } from './usuario.service';
 
@@ -15,6 +16,10 @@ export interface AdminResumo {
   readonly pagamentosAprovados: number;
   readonly pagamentosPendentes: number;
   readonly volumeFinanceiroAprovado: number;
+  readonly receitaPlataforma: number;
+  readonly totalRepassadoVendedores: number;
+  readonly saquesPendentes: number;
+  readonly taxaPlataformaPercentual: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -44,5 +49,13 @@ export class AdminService {
 
   pagamentos(): Observable<readonly PagamentoPix[]> {
     return this.http.get<readonly PagamentoPix[]>(`${this.baseUrl}/pagamentos`);
+  }
+
+  saques(): Observable<readonly SaqueItem[]> {
+    return this.http.get<readonly SaqueItem[]>(`${this.baseUrl}/saques`);
+  }
+
+  processarSaque(id: number, status: StatusSaque, observacao?: string): Observable<SaqueItem> {
+    return this.http.patch<SaqueItem>(`${this.baseUrl}/saques/${id}/status`, { status, observacao });
   }
 }

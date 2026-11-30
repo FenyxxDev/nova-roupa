@@ -16,8 +16,8 @@
       <p class="texto-pequeno texto-suave">Usuário: <strong>{{ username() }}</strong></p>
       <h2>{{ perfilUsuario()?.nomeCompleto || username() }}</h2>
       @if (perfilUsuario(); as p) {
-        <p class="texto-pequeno texto-suave mb-1">
-          ✉ {{ p.email || 'E-mail não cadastrado' }} · ✆ {{ p.telefoneContato || 'Telefone não cadastrado' }}
+        <p class="texto-pequeno texto-suave mb-1 mono">
+          {{ p.email || 'E-mail não cadastrado' }} · {{ p.telefoneContato || 'Telefone não cadastrado' }}
         </p>
       }
       <div class="linha perfil__papeis mt-2" aria-label="Papéis da conta">
@@ -26,7 +26,7 @@
         }
         @if (!editandoPerfil()) {
           <button type="button" class="botao botao--discreto" (click)="iniciarEdicaoPerfil()">
-            ✎ Editar dados
+            Editar dados
           </button>
         }
       </div>

@@ -5,7 +5,12 @@
         <span class="selo selo--info">Checkout Pix</span>
         <h2 id="titulo-pix">Pagamento da Proposta #{{ propostaId }}</h2>
       </div>
-      <button type="button" class="botao botao--discreto" (click)="fechar.emit()" aria-label="Fechar">✕</button>
+      <button type="button" class="botao botao--discreto" (click)="fechar.emit()" aria-label="Fechar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
     </header>
 
     @if (carregando()) {
@@ -17,7 +22,7 @@
         <div class="pix-modal__resumo">
           <div>
             <span class="texto-pequeno texto-suave">Valor Total</span>
-            <strong class="pix-modal__valor">{{ formatarReais(pag.valorTotal) }}</strong>
+            <strong class="pix-modal__valor mono">{{ formatarReais(pag.valorTotal) }}</strong>
           </div>
           <span
             class="selo"
@@ -27,6 +32,11 @@
           >
             {{ pag.status }}
           </span>
+        </div>
+
+        <div class="pix-modal__split mono">
+          <span>Taxa plataforma ({{ pag.taxaPlataformaPercentual ?? 8 }}%): <strong>{{ formatarReais(pag.valorTaxaPlataforma ?? 0) }}</strong></span>
+          <span>Repasse vendedor: <strong>{{ formatarReais(pag.valorLiquidoVendedor ?? pag.valorTotal) }}</strong></span>
         </div>
 
         <p class="texto-pequeno texto-suave">

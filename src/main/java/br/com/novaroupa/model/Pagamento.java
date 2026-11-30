@@ -59,6 +59,18 @@ public class Pagamento {
     @Column(name = "valor_total", nullable = false)
     private Double valorTotal;
 
+    @Column(name = "taxa_plataforma_percentual")
+    private Double taxaPlataformaPercentual = 8.0;
+
+    @Column(name = "valor_taxa_plataforma")
+    private Double valorTaxaPlataforma = 0.0;
+
+    @Column(name = "valor_liquido_vendedor")
+    private Double valorLiquidoVendedor = 0.0;
+
+    @Column(name = "repassado_vendedor")
+    private Boolean repassadoVendedor = false;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -132,4 +144,12 @@ public class Pagamento {
     public LocalDateTime getDataAtualizacao() { return dataAtualizacao; }
     public LocalDateTime getDataExpiracao() { return dataExpiracao; }
     public void setDataExpiracao(LocalDateTime dataExpiracao) { this.dataExpiracao = dataExpiracao; }
+    public Double getTaxaPlataformaPercentual() { return taxaPlataformaPercentual != null ? taxaPlataformaPercentual : 8.0; }
+    public void setTaxaPlataformaPercentual(Double taxa) { this.taxaPlataformaPercentual = taxa; }
+    public Double getValorTaxaPlataforma() { return valorTaxaPlataforma != null ? valorTaxaPlataforma : 0.0; }
+    public void setValorTaxaPlataforma(Double valor) { this.valorTaxaPlataforma = valor; }
+    public Double getValorLiquidoVendedor() { return valorLiquidoVendedor != null ? valorLiquidoVendedor : 0.0; }
+    public void setValorLiquidoVendedor(Double valor) { this.valorLiquidoVendedor = valor; }
+    public boolean isRepassadoVendedor() { return Boolean.TRUE.equals(repassadoVendedor); }
+    public void setRepassadoVendedor(boolean repassado) { this.repassadoVendedor = repassado; }
 }

@@ -66,6 +66,13 @@ public class Usuario {
     @Column(name = "ativo")
     private Boolean ativo = true;
 
+    @Column(name = "saldo_disponivel")
+    private Double saldoDisponivel = 0.0;
+
+    @Size(max = 150)
+    @Column(name = "chave_pix", length = 150)
+    private String chavePix;
+
     @NotNull
     @Column(nullable = false, updatable = false)
     private LocalDateTime dataCadastro;
@@ -175,5 +182,21 @@ public class Usuario {
 
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
+    }
+
+    public Double getSaldoDisponivel() {
+        return saldoDisponivel != null ? saldoDisponivel : 0.0;
+    }
+
+    public void setSaldoDisponivel(Double saldoDisponivel) {
+        this.saldoDisponivel = saldoDisponivel != null ? Math.round(saldoDisponivel * 100.0) / 100.0 : 0.0;
+    }
+
+    public String getChavePix() {
+        return chavePix;
+    }
+
+    public void setChavePix(String chavePix) {
+        this.chavePix = chavePix;
     }
 }

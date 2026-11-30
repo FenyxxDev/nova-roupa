@@ -56,6 +56,13 @@ export const routes: Routes = [
     data: { roles: ['ROLE_VENDEDOR', 'ROLE_ADMIN'] },
   },
   {
+    path: 'carteira',
+    title: 'Carteira e Saques — Nova Roupa',
+    canActivate: [authGuard, roleGuard],
+    loadComponent: () => import('./pages/carteira/carteira').then((m) => m.Carteira),
+    data: { roles: ['ROLE_VENDEDOR', 'ROLE_ADMIN'] },
+  },
+  {
     path: 'dashboard',
     title: 'Painel de impacto — Nova Roupa',
     loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),

@@ -1,0 +1,127 @@
+.carteira {
+  padding: var(--esp-6) var(--esp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.carteira__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.carteira__painel-topo {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--esp-5);
+  align-items: stretch;
+}
+
+.carteira__saldo-card {
+  background: var(--cor-obsidiana);
+  color: #f8fafc;
+  border: 1px solid var(--cor-obsidiana-borda);
+  border-radius: var(--raio-lg);
+  padding: var(--esp-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: var(--sombra-2);
+}
+
+.carteira__saldo-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  font-size: 0.72rem;
+  color: #94a3b8;
+  letter-spacing: 0.06em;
+}
+
+.carteira__taxa-pill {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 2px 8px;
+  border-radius: var(--raio-sm);
+}
+
+.carteira__saldo-valor {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  font-weight: 700;
+  color: #34d399;
+  margin: var(--esp-4) 0;
+  letter-spacing: -0.02em;
+}
+
+.carteira__saldo-sub {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--esp-3);
+  margin: 0;
+  padding-top: var(--esp-4);
+  border-top: 1px solid #1e293b;
+}
+
+.carteira__saldo-sub dt {
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.carteira__saldo-sub dd {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f1f5f9;
+}
+
+.carteira__acao-saque {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.carteira__tabelas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.carteira__tabela-wrap {
+  overflow-x: auto;
+}
+
+.carteira__tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.carteira__tabela th,
+.carteira__tabela td {
+  text-align: left;
+  padding: var(--esp-3);
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.carteira__tabela th {
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  background: var(--cor-superficie-suave);
+}
+
+.carteira__credito {
+  color: var(--cor-sucesso);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .carteira__painel-topo {
+    grid-template-columns: 1fr;
+  }
+}
