@@ -21,9 +21,9 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ALLOWED_ORIGINS
-        value: https://frontend-tau-azure-45.vercel.app
+        value: https://novaroupa.vercel.app,https://nova-roupa.vercel.app,https://frontend-tau-azure-45.vercel.app
       - key: FRONTEND_URL
-        value: https://frontend-tau-azure-45.vercel.app
+        value: https://novaroupa.vercel.app
       - key: TAXA_PLATAFORMA_PERCENTUAL
         value: "8.0"
       - key: MERCADO_PAGO_ACCESS_TOKEN
