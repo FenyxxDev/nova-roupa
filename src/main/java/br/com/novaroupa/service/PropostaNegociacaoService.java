@@ -4,6 +4,7 @@ import br.com.novaroupa.dto.PropostaCadastroDTO;
 import br.com.novaroupa.dto.PropostaResponseDTO;
 import br.com.novaroupa.dto.PropostaStatusDTO;
 import br.com.novaroupa.model.LoteRetalho;
+import br.com.novaroupa.model.ModalidadeEntrega;
 import br.com.novaroupa.model.PropostaNegociacao;
 import br.com.novaroupa.model.StatusLote;
 import br.com.novaroupa.model.StatusPropostaNegociacao;
@@ -33,28 +34,31 @@ public class PropostaNegociacaoService {
     private final PropostaValidacaoService validacaoService;
     private final ApplicationEventPublisher eventPublisher;
     private final NotificacaoRealtimeService notificacoes;
+    private final LogisticaService logisticaService;
 
     @Autowired
     public PropostaNegociacaoService(PropostaNegociacaoRepository propostaRepository,
                                      LoteRetalhoRepository loteRepository, UsuarioRepository usuarioRepository,
                                      PropostaValidacaoService validacaoService,
                                      ApplicationEventPublisher eventPublisher,
-                                     NotificacaoRealtimeService notificacoes) {
+                                     NotificacaoRealtimeService notificacoes,
+                                     LogisticaService logisticaService) {
         this.propostaRepository = propostaRepository;
         this.loteRepository = loteRepository;
         this.usuarioRepository = usuarioRepository;
         this.validacaoService = validacaoService;
         this.eventPublisher = eventPublisher;
         this.notificacoes = notificacoes;
+        this.logisticaService = logisticaService;
     }
 
-    /** Construtor mantido para testes unitários que não exercitam notificações. */
+    /** Construtor mantido para testes unitários que não exercitam notificações nem logística. */
     public PropostaNegociacaoService(PropostaNegociacaoRepository propostaRepository,
                                      LoteRetalhoRepository loteRepository, UsuarioRepository usuarioRepository,
                                      PropostaValidacaoService validacaoService,
                                      ApplicationEventPublisher eventPublisher) {
         this(propostaRepository, loteRepository, usuarioRepository, validacaoService, eventPublisher,
-                new NotificacaoRealtimeService());
+                new NotificacaoRealtimeService(), null);
     }
 
     @Transactional
@@ -176,12 +180,36 @@ public class PropostaNegociacaoService {
     }
 
     private void aplicarLogistica(PropostaNegociacao proposta, PropostaCadastroDTO dados) {
-        if (dados.modalidadeEntrega() != null) {
-            proposta.setModalidadeEntrega(dados.modalidadeEntrega());
+        ModalidadeEntrega modalidade = dados.modalidadeEntrega() != null
+                ? dados.modalidadeEntrega() : ModalidadeEntrega.RETIRADA_LOCAL;
+        proposta.setModalidadeEntrega(modalidade);
+        if (modalidade == ModalidadeEntrega.ENVIO_FRETE) {
+            if (dados.cepEntrega() == null || dados.cepEntrega().replaceAll("\\D", "").length() != 8) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Informe um CEP válido de 8 dígitos para envio com frete");
+            }
+            proposta.setCepEntrega(dados.cepEntrega().trim());
+            if (logisticaService != null) {
+                var cotacao = logisticaService.consultarCep(dados.cepEntrega(), dados.quantidadeKgSolicitada());
+                proposta.setValorFrete(cotacao.freteEstimado());
+                String enderecoInformado = dados.enderecoEntrega();
+                if (enderecoInformado != null && !enderecoInformado.isBlank()) {
+                    proposta.setEnderecoEntrega(enderecoInformado.trim());
+                } else {
+                    proposta.setEnderecoEntrega(
+                            String.join(" — ", java.util.stream.Stream.of(
+                                    cotacao.logradouro(), cotacao.bairro(), cotacao.localidade() + "/" + cotacao.uf()
+                            ).filter(s -> s != null && !s.isBlank()).toList()));
+                }
+            } else {
+                proposta.setEnderecoEntrega(dados.enderecoEntrega());
+                proposta.setValorFrete(dados.valorFrete() != null ? dados.valorFrete() : 0.0);
+            }
+        } else {
+            proposta.setCepEntrega(null);
+            proposta.setEnderecoEntrega(null);
+            proposta.setValorFrete(0.0);
         }
-        proposta.setCepEntrega(dados.cepEntrega());
-        proposta.setEnderecoEntrega(dados.enderecoEntrega());
-        proposta.setValorFrete(dados.valorFrete() != null ? dados.valorFrete() : 0.0);
     }
 
     private Usuario usuario(String username) {

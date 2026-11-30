@@ -42,10 +42,10 @@ public class PropostaValidacaoService {
             log.debug("Lote sem preço base por quilo; regra de valor mínimo não avaliada");
             return;
         }
-        double valorMinimo = FATOR_VALOR_MINIMO * lote.getPrecoBaseKg() * lote.getPesoKg();
-        if (dados.valorOfertado() + TOLERANCIA < valorMinimo) {
+        double valorMinimoKg = FATOR_VALOR_MINIMO * lote.getPrecoBaseKg();
+        if (dados.valorOfertado() + TOLERANCIA < valorMinimoKg) {
             throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
-                    "Valor ofertado abaixo de 50% do valor base do lote");
+                    "Valor ofertado por quilo abaixo de 50% do preço base do lote");
         }
     }
 }

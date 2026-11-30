@@ -39,16 +39,16 @@ class PropostaValidacaoServiceTests {
         assertThat(excecao.getMessage()).contains("Quantidade solicitada excede o peso disponível do lote");
     }
 
-    /** Casos limite aceitos: dentro dos limites, quantidade igual ao peso e valor exatamente em 50%. */
-    @ParameterizedTest(name = "valor {0} e quantidade {1} são aceitos")
+    /** Casos limite aceitos: dentro dos limites, quantidade igual ao peso e valor por kg exatamente em 50%. */
+    @ParameterizedTest(name = "valor/kg {0} e quantidade {1} são aceitos")
     @CsvSource({
-            "180.0, 4.0",
-            "180.0, 10.0",
-            "100.0, 4.0"
+            "18.0, 4.0",
+            "20.0, 10.0",
+            "10.0, 4.0"
     })
     void aceitaPropostaNosCasosLimitrofes(double valorOfertado, double quantidadeKg) {
         LoteRetalho lote = lote(10.0, 20.0);
-        // Valor base do lote = 20 reais/kg * 10 kg = 200 reais; o limite mínimo aceito é 100 reais.
+        // Preço base por kg = R$ 20,00; o limite mínimo aceito é R$ 10,00/kg (50%).
         PropostaCadastroDTO dados = new PropostaCadastroDTO(
                 1L, "Tenho interesse", null, valorOfertado, quantidadeKg);
 
@@ -58,12 +58,12 @@ class PropostaValidacaoServiceTests {
     @Test
     void rejeitaValorAbaixoDeCinquentaPorCentoDoValorBaseDoLote() {
         LoteRetalho lote = lote(10.0, 20.0);
-        PropostaCadastroDTO dados = new PropostaCadastroDTO(1L, "Tenho interesse", null, 99.0, 4.0);
+        PropostaCadastroDTO dados = new PropostaCadastroDTO(1L, "Tenho interesse", null, 9.90, 4.0);
 
         ResponseStatusException excecao = catchThrowableOfType(
                 () -> service.validar(lote, dados), ResponseStatusException.class);
         assertThat(excecao.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
-        assertThat(excecao.getMessage()).contains("Valor ofertado abaixo de 50% do valor base do lote");
+        assertThat(excecao.getMessage()).contains("Valor ofertado por quilo abaixo de 50% do preço base do lote");
     }
 
     @Test
