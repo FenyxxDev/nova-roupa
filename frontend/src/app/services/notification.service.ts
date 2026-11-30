@@ -1,6 +1,9 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Observable, Subject } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { NotificacaoFeed } from '../models/notificacao-resposta.model';
+import { Page } from '../models/page.model';
 
 /** Categorias semânticas de alerta exibidas pelo componente de toast. */
 export type TipoNotificacao = 'sucesso' | 'aviso' | 'erro' | 'info';
@@ -25,6 +28,7 @@ export const DURACAO_PADRAO_MS = 4000;
  */
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
+  private readonly http = inject(HttpClient);
   private readonly contador = { valor: 0 };
   private readonly notificacoesSubject = new Subject<Notificacao[]>();
   private readonly _notificacoes = signal<readonly Notificacao[]>([]);
@@ -32,13 +36,38 @@ export class NotificationService {
   private canalAbort: AbortController | null = null;
   private reconexao: ReturnType<typeof setTimeout> | null = null;
 
+  /** Feed persistente de notificações do usuário. */
+  readonly feedNotificacoes = signal<readonly NotificacaoFeed[]>([]);
+  readonly naoLidas = computed(() => this.feedNotificacoes().filter((n) => !n.lida).length);
+
   /** Lista reativa (signals) consumida pelo componente de toast. */
   readonly notificacoes = this._notificacoes.asReadonly();
 
   /** Lista observável, para consumidores baseados em RxJS. */
   readonly notificacoes$: Observable<Notificacao[]> = this.notificacoesSubject.asObservable();
 
+  carregarFeed(): void {
+    const token = sessionStorage.getItem('token');
+    if (!token) return;
+    this.http
+      .get<Page<NotificacaoFeed>>(`${environment.apiUrl}/notificacoes/minhas?page=0&size=20`)
+      .subscribe({
+        next: (pagina) => this.feedNotificacoes.set(pagina.content),
+        error: () => {},
+      });
+  }
+
+  marcarComoLida(id: number): void {
+    this.http.patch<NotificacaoFeed>(`${environment.apiUrl}/notificacoes/${id}/lida`, {}).subscribe({
+      next: (atualizada) => {
+        const atual = this.feedNotificacoes().map((n) => (n.id === id ? atualizada : n));
+        this.feedNotificacoes.set(atual);
+      },
+    });
+  }
+
   conectarTempoReal(): void {
+    this.carregarFeed();
     if (this.canalAbort || typeof fetch === 'undefined') return;
     const token = sessionStorage.getItem('token');
     if (!token) return;
@@ -131,7 +160,10 @@ export class NotificationService {
           if (!linha) continue;
           try {
             const payload = JSON.parse(linha.slice(5).trim()) as { mensagem?: string };
-            if (payload.mensagem) this.info(payload.mensagem);
+            if (payload.mensagem) {
+              this.info(payload.mensagem);
+              this.carregarFeed();
+            }
           } catch { /* ignora heartbeat ou payload inválido */ }
         }
       }

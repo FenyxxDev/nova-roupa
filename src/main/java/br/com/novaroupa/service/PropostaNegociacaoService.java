@@ -70,9 +70,11 @@ public class PropostaNegociacaoService {
                 && lote.getVendedor().getUsername().equals(comprador.getUsername())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Vendedor não pode propor ao próprio lote");
         }
-        PropostaNegociacao proposta = propostaRepository.save(new PropostaNegociacao(
+        PropostaNegociacao novaProposta = new PropostaNegociacao(
                 lote, comprador, dados.mensagem(), dados.telefoneContato(),
-                dados.valorOfertado(), dados.quantidadeKgSolicitada()));
+                dados.valorOfertado(), dados.quantidadeKgSolicitada());
+        aplicarLogistica(novaProposta, dados);
+        PropostaNegociacao proposta = propostaRepository.save(novaProposta);
         Map<String, Object> dadosNotificacao = new HashMap<>();
         dadosNotificacao.put("propostaId", proposta.getId());
         dadosNotificacao.put("loteId", lote.getId());
@@ -100,6 +102,7 @@ public class PropostaNegociacaoService {
         PropostaNegociacao proposta = new PropostaNegociacao(original.getLote(), original.getComprador(),
                 dados.mensagem(), dados.telefoneContato(), dados.valorOfertado(), dados.quantidadeKgSolicitada());
         proposta.setPropostaOriginal(original);
+        aplicarLogistica(proposta, dados);
         PropostaNegociacao salva = propostaRepository.save(proposta);
         publicarNotificacaoContraproposta(original, autor, salva);
         return PropostaResponseDTO.de(salva);
@@ -170,6 +173,15 @@ public class PropostaNegociacaoService {
                 comprador.getEmail(), comprador.getNomeCompleto(), lote.getTipoTecido().name(),
                 lote.getId(), proposta.getValorOfertado(), proposta.getQuantidadeKg(), lote.getLocalizacao(),
                 vendedor.getNomeCompleto(), vendedor.getEmail(), vendedor.getTelefoneContato()));
+    }
+
+    private void aplicarLogistica(PropostaNegociacao proposta, PropostaCadastroDTO dados) {
+        if (dados.modalidadeEntrega() != null) {
+            proposta.setModalidadeEntrega(dados.modalidadeEntrega());
+        }
+        proposta.setCepEntrega(dados.cepEntrega());
+        proposta.setEnderecoEntrega(dados.enderecoEntrega());
+        proposta.setValorFrete(dados.valorFrete() != null ? dados.valorFrete() : 0.0);
     }
 
     private Usuario usuario(String username) {

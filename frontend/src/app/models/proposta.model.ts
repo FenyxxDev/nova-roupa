@@ -13,6 +13,8 @@ export const STATUS_PROPOSTA: readonly StatusProposta[] = [
   'CANCELADA',
 ];
 
+export type ModalidadeEntrega = 'RETIRADA_LOCAL' | 'ENVIO_FRETE';
+
 /** Proposta devolvida por `GET /api/propostas/minhas` e `/recebidas`. */
 export interface Proposta {
   readonly id: number;
@@ -26,6 +28,10 @@ export interface Proposta {
   readonly status: StatusProposta;
   readonly dataCriacao: string;
   readonly dataAtualizacao: string | null;
+  readonly modalidadeEntrega?: ModalidadeEntrega;
+  readonly cepEntrega?: string | null;
+  readonly enderecoEntrega?: string | null;
+  readonly valorFrete?: number | null;
 }
 
 /** Corpo aceito por `POST /api/propostas` (`PropostaCadastroDTO`). */
@@ -35,6 +41,10 @@ export interface PropostaCadastro {
   readonly telefoneContato?: string;
   readonly valorOfertado: number;
   readonly quantidadeKgSolicitada: number;
+  readonly modalidadeEntrega?: ModalidadeEntrega;
+  readonly cepEntrega?: string;
+  readonly enderecoEntrega?: string;
+  readonly valorFrete?: number;
 }
 
 /** Lote reduzido ao que o modal de proposta precisa de mostrar. */

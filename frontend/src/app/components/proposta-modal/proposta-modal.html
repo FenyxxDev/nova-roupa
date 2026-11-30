@@ -129,6 +129,56 @@
       </div>
 
       <div class="campo">
+        <label class="campo__rotulo" for="proposta-entrega">Logística / Entrega</label>
+        <select id="proposta-entrega" formControlName="modalidadeEntrega">
+          <option value="RETIRADA_LOCAL">Retirada no local (Frete R$ 0,00)</option>
+          <option value="ENVIO_FRETE">Envio com Frete (Calcular via CEP)</option>
+        </select>
+      </div>
+
+      @if (formulario.controls.modalidadeEntrega.value === 'ENVIO_FRETE') {
+        <div class="campo">
+          <label class="campo__rotulo" for="proposta-cep">CEP de Entrega (ViaCEP)</label>
+          <div class="linha">
+            <input
+              id="proposta-cep"
+              type="text"
+              formControlName="cepEntrega"
+              placeholder="ex: 50030-230"
+              maxlength="10"
+            />
+            <button
+              type="button"
+              class="botao botao--secundario"
+              [disabled]="buscandoCep()"
+              (click)="buscarCep()"
+            >
+              {{ buscandoCep() ? 'Buscando…' : 'Calcular Frete' }}
+            </button>
+          </div>
+          @if (erroCep(); as msgCep) {
+            <p class="campo__erro">{{ msgCep }}</p>
+          }
+          @if (cotacaoFrete(); as cot) {
+            <p class="aviso aviso--info texto-pequeno mt-2 mb-0">
+              Frete estimado: <strong>{{ formatarReais(cot.freteEstimado) }}</strong> ·
+              Prazo: <strong>{{ cot.prazoDiasUteis }} dia(s) úteis</strong>
+            </p>
+          }
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="proposta-endereco">Endereço de Entrega</label>
+          <input
+            id="proposta-endereco"
+            type="text"
+            formControlName="enderecoEntrega"
+            placeholder="Rua, número, bairro, cidade/UF"
+          />
+        </div>
+      }
+
+      <div class="campo">
         <label class="campo__rotulo" for="proposta-telefone">Telefone de contacto (opcional)</label>
         <input
           id="proposta-telefone"

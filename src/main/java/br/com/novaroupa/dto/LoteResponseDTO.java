@@ -1,5 +1,6 @@
 package br.com.novaroupa.dto;
 
+import br.com.novaroupa.model.LoteRetalho;
 import br.com.novaroupa.model.StatusLote;
 import br.com.novaroupa.model.TipoTecido;
 
@@ -20,4 +21,20 @@ public record LoteResponseDTO(
         StatusLote status,
         LocalDateTime dataPublicacao
 ) {
+    public static LoteResponseDTO de(LoteRetalho lote) {
+        return new LoteResponseDTO(
+                lote.getId(),
+                lote.getVendedor().getUsername(),
+                lote.getTipoTecido(),
+                lote.getPesoKg(),
+                lote.getMetragemAproximada(),
+                lote.getPrecoBaseKg(),
+                lote.getCorPredominante(),
+                lote.getDescricao(),
+                lote.getFotosUrls(),
+                lote.getLocalizacao(),
+                lote.getStatus(),
+                lote.getDataPublicacao()
+        );
+    }
 }

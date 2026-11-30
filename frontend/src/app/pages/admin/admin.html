@@ -1,0 +1,186 @@
+<section class="container admin" aria-labelledby="titulo-admin">
+  <header class="admin__cabecalho">
+    <div>
+      <p class="selo selo--info">Backoffice</p>
+      <h1 id="titulo-admin">Painel Administrativo</h1>
+      <p class="texto-suave">Moderação de contas, gestão de anúncios e auditoria financeira Pix.</p>
+    </div>
+    <button type="button" class="botao botao--secundario" (click)="carregarTudo()">Atualizar</button>
+  </header>
+
+  @if (resumo(); as r) {
+    <div class="admin__kpis">
+      <article class="cartao admin__kpi">
+        <span class="texto-pequeno texto-suave">Usuários Ativos</span>
+        <strong>{{ r.usuariosAtivos }} / {{ r.totalUsuarios }}</strong>
+      </article>
+      <article class="cartao admin__kpi">
+        <span class="texto-pequeno texto-suave">Lotes Disponíveis</span>
+        <strong>{{ r.lotesDisponiveis }} / {{ r.totalLotes }}</strong>
+      </article>
+      <article class="cartao admin__kpi">
+        <span class="texto-pequeno texto-suave">Propostas Totais</span>
+        <strong>{{ r.totalPropostas }}</strong>
+      </article>
+      <article class="cartao admin__kpi">
+        <span class="texto-pequeno texto-suave">Volume Pix Aprovado</span>
+        <strong class="admin__kpi-valor">{{ formatarReais(r.volumeFinanceiroAprovado) }}</strong>
+        <span class="texto-pequeno texto-suave">{{ r.pagamentosAprovados }} aprovado(s) · {{ r.pagamentosPendentes }} pendente(s)</span>
+      </article>
+    </div>
+  }
+
+  <div class="admin__abas" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="botao botao--discreto"
+      [class.admin__aba--ativa]="aba() === 'usuarios'"
+      (click)="selecionarAba('usuarios')"
+    >
+      Usuários ({{ usuarios().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="botao botao--discreto"
+      [class.admin__aba--ativa]="aba() === 'lotes'"
+      (click)="selecionarAba('lotes')"
+    >
+      Lotes ({{ lotes().length }})
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="botao botao--discreto"
+      [class.admin__aba--ativa]="aba() === 'pagamentos'"
+      (click)="selecionarAba('pagamentos')"
+    >
+      Pagamentos Pix ({{ pagamentos().length }})
+    </button>
+  </div>
+
+  @if (aba() === 'usuarios') {
+    <div class="cartao admin__tabela-wrap">
+      <table class="admin__tabela">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Usuário</th>
+            <th>Nome / E-mail</th>
+            <th>Perfil</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios(); track u.id) {
+            <tr>
+              <td>#{{ u.id }}</td>
+              <td><strong>{{ u.username }}</strong></td>
+              <td>
+                {{ u.nomeCompleto }}
+                <div class="texto-pequeno texto-suave">{{ u.email || '—' }}</div>
+              </td>
+              <td><span class="selo selo--neutro">{{ u.tipoPerfil }}</span></td>
+              <td>
+                <span class="selo" [class.selo--sucesso]="u.ativo" [class.selo--erro]="!u.ativo">
+                  {{ u.ativo ? 'Ativo' : 'Bloqueado' }}
+                </span>
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="botao"
+                  [class.botao--secundario]="u.ativo"
+                  [class.botao--primario]="!u.ativo"
+                  (click)="alternarUsuario(u)"
+                >
+                  {{ u.ativo ? 'Bloquear' : 'Reativar' }}
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (aba() === 'lotes') {
+    <div class="cartao admin__tabela-wrap">
+      <table class="admin__tabela">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Tecido / Cor</th>
+            <th>Peso</th>
+            <th>Localização</th>
+            <th>Status</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of lotes(); track l.id) {
+            <tr>
+              <td>#{{ l.id }}</td>
+              <td><strong>{{ l.tipoTecido }}</strong> · {{ l.corPredominante }}</td>
+              <td>{{ l.pesoKg }} kg</td>
+              <td>{{ l.localizacao }}</td>
+              <td><span class="selo selo--info">{{ l.status }}</span></td>
+              <td>
+                @if (l.status !== 'FINALIZADO') {
+                  <button type="button" class="botao botao--secundario" (click)="moderarLote(l)">
+                    Encerrar (Moderar)
+                  </button>
+                } @else {
+                  <span class="texto-pequeno texto-suave">Encerrado</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="cartao admin__tabela-wrap">
+      @if (pagamentos().length === 0) {
+        <p class="texto-suave mb-0">Nenhuma transação Pix registrada até o momento.</p>
+      } @else {
+        <table class="admin__tabela">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Proposta</th>
+              <th>Gateway / Ref</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of pagamentos(); track p.id) {
+              <tr>
+                <td>#{{ p.id }}</td>
+                <td>Proposta #{{ p.propostaId }}</td>
+                <td>
+                  <strong>{{ p.gateway }}</strong>
+                  <div class="texto-pequeno texto-suave">{{ p.idExterno || '—' }}</div>
+                </td>
+                <td><strong>{{ formatarReais(p.valorTotal) }}</strong></td>
+                <td>
+                  <span
+                    class="selo"
+                    [class.selo--sucesso]="p.status === 'APROVADO'"
+                    [class.selo--aviso]="p.status === 'PENDENTE'"
+                    [class.selo--erro]="p.status === 'REJEITADO' || p.status === 'CANCELADO'"
+                  >
+                    {{ p.status }}
+                  </span>
+                </td>
+                <td>{{ formatarDataHora(p.dataCriacao) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+</section>

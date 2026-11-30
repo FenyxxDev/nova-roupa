@@ -1,0 +1,41 @@
+<div class="chat" aria-label="Mensagens da negociação">
+  <div class="chat__mensagens" role="log" aria-live="polite">
+    @if (carregando()) {
+      <p class="texto-pequeno texto-suave chat__estado">Carregando mensagens…</p>
+    } @else if (mensagens().length === 0) {
+      <p class="texto-pequeno texto-suave chat__estado">
+        Nenhuma mensagem ainda. Inicie a conversa com {{ outroUsuario }} abaixo.
+      </p>
+    } @else {
+      @for (msg of mensagens(); track msg.id) {
+        <div
+          class="chat__balao"
+          [class.chat__balao--proprio]="msg.autor === usuarioAtual()"
+          [class.chat__balao--parceiro]="msg.autor !== usuarioAtual()"
+        >
+          <div class="chat__autor">
+            {{ msg.autor === usuarioAtual() ? 'Você' : msg.autor }}
+          </div>
+          <p class="chat__texto">{{ msg.conteudo }}</p>
+          <span class="chat__hora">{{ formatarHora(msg.dataCriacao) }}</span>
+        </div>
+      }
+    }
+  </div>
+
+  <form class="chat__formulario" (ngSubmit)="enviar()">
+    <input
+      type="text"
+      class="chat__input"
+      placeholder="Escreva uma mensagem para {{ outroUsuario }}…"
+      [(ngModel)]="novoTexto"
+      name="mensagem"
+      maxlength="2000"
+      [disabled]="enviando()"
+      required
+    />
+    <button type="submit" class="botao botao--primario chat__enviar" [disabled]="!novoTexto.trim() || enviando()">
+      {{ enviando() ? '…' : 'Enviar' }}
+    </button>
+  </form>
+</div>

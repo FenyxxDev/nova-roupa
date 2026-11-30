@@ -1,0 +1,49 @@
+<section class="recuperacao" aria-labelledby="titulo-esqueci">
+  <div class="recuperacao__cartao cartao">
+    <h1 id="titulo-esqueci">Recuperar Senha</h1>
+    <p class="texto-suave">
+      Informe seu e-mail ou nome de usuário. Enviaremos um link e um token temporário para redefinir sua senha.
+    </p>
+
+    @if (enviado()) {
+      <div class="aviso aviso--sucesso mt-4" role="status">
+        <strong>Solicitação enviada!</strong> Verifique sua caixa de entrada (em ambiente local, abra o Mailpit em
+        <code>localhost:8025</code>) e clique no link recebido.
+      </div>
+      <p class="mt-4 mb-0">
+        <a routerLink="/redefinir-senha" class="botao botao--primario botao--bloco">Já tenho o token, redefinir agora</a>
+      </p>
+    } @else {
+      @if (erro(); as msg) {
+        <div class="aviso aviso--erro mt-3" role="alert">{{ msg }}</div>
+      }
+
+      <form [formGroup]="formulario" (ngSubmit)="submeter()" novalidate class="mt-4">
+        <div class="campo">
+          <label class="campo__rotulo" for="identificador">
+            E-mail ou Usuário
+            <span class="campo__obrigatorio" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="identificador"
+            type="text"
+            formControlName="identificador"
+            placeholder="ex: vendedor@novaroupa.local ou vendedor"
+            required
+          />
+          @if (formulario.controls.identificador.invalid && formulario.controls.identificador.touched) {
+            <p class="campo__erro">Informe seu e-mail ou nome de usuário.</p>
+          }
+        </div>
+
+        <button type="submit" class="botao botao--primario botao--bloco mt-3" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando…' : 'Enviar link de recuperação' }}
+        </button>
+      </form>
+    }
+
+    <p class="texto-pequeno texto-suave mt-4 mb-0">
+      Lembrou a senha? <a routerLink="/login">Voltar ao login</a>
+    </p>
+  </div>
+</section>

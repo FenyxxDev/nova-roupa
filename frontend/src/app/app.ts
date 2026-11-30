@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Toast } from './components/toast/toast';
+import { NotificacaoSino } from './components/notificacao-sino/notificacao-sino';
 import { AuthService } from './services/auth.service';
 import { NotificationService } from './services/notification.service';
 
@@ -10,7 +11,7 @@ import { NotificationService } from './services/notification.service';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toast],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, Toast, NotificacaoSino],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -22,6 +23,7 @@ export class App {
   readonly autenticado = this.auth.autenticado;
   readonly username = this.auth.username;
   readonly podePublicar = computed(() => this.auth.isVendedor());
+  readonly isAdmin = computed(() => this.auth.isAdmin());
   readonly menuAberto = signal(false);
   readonly anoAtual = new Date().getFullYear();
 

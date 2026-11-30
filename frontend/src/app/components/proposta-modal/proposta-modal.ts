@@ -16,10 +16,12 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { formatarPeso, rotuloTecido } from '../../models/lote-rotulos';
 import {
   LoteNegociavel,
+  ModalidadeEntrega,
   Proposta,
   PropostaCadastro,
   formatarReais,
 } from '../../models/proposta.model';
+import { CepEndereco, LogisticaService } from '../../services/logistica.service';
 import { NotificationService } from '../../services/notification.service';
 import { PropostaService } from '../../services/proposta.service';
 
@@ -47,6 +49,7 @@ export const TELEFONE_MAXIMO_CARACTERES = 30;
 })
 export class PropostaModal implements OnInit {
   private readonly servico = inject(PropostaService);
+  private readonly logistica = inject(LogisticaService);
   private readonly notificacoes = inject(NotificationService);
 
   /** Lote em negociação (basta o subconjunto usado na apresentação). */
@@ -63,6 +66,9 @@ export class PropostaModal implements OnInit {
 
   readonly enviando = signal(false);
   readonly erro = signal<string | null>(null);
+  readonly buscandoCep = signal(false);
+  readonly erroCep = signal<string | null>(null);
+  readonly cotacaoFrete = signal<CepEndereco | null>(null);
   readonly rotuloTecido = rotuloTecido;
   readonly formatarPeso = formatarPeso;
   readonly formatarReais = formatarReais;
@@ -83,6 +89,17 @@ export class PropostaModal implements OnInit {
     telefoneContato: new FormControl('', {
       nonNullable: true,
       validators: [Validators.maxLength(TELEFONE_MAXIMO_CARACTERES)],
+    }),
+    modalidadeEntrega: new FormControl<ModalidadeEntrega>('RETIRADA_LOCAL', {
+      nonNullable: true,
+    }),
+    cepEntrega: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(10)],
+    }),
+    enderecoEntrega: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.maxLength(300)],
     }),
   });
 
@@ -138,16 +155,49 @@ export class PropostaModal implements OnInit {
     return controlo.invalid && (controlo.touched || controlo.dirty) && controlo.hasError(erro);
   }
 
+  buscarCep(): void {
+    const cep = this.formulario.controls.cepEntrega.value.replace(/\D/g, '');
+    if (cep.length !== 8) {
+      this.erroCep.set('Informe um CEP válido com 8 dígitos.');
+      this.cotacaoFrete.set(null);
+      return;
+    }
+    this.buscandoCep.set(true);
+    this.erroCep.set(null);
+    const peso = Number(this.formulario.controls.quantidadeKgSolicitada.value) || this.lote().pesoKg;
+    this.logistica.consultarCep(cep, peso).subscribe({
+      next: (res) => {
+        this.buscandoCep.set(false);
+        this.cotacaoFrete.set(res);
+        const partes = [res.logradouro, res.bairro, `${res.localidade}/${res.uf}`].filter(Boolean);
+        this.formulario.controls.enderecoEntrega.setValue(partes.join(' — '));
+      },
+      error: (err: HttpErrorResponse) => {
+        this.buscandoCep.set(false);
+        this.cotacaoFrete.set(null);
+        this.erroCep.set(err.status === 404 ? 'CEP não encontrado.' : 'Erro ao consultar ViaCEP.');
+      },
+    });
+  }
+
   /** Monta o payload aceito por `POST /api/propostas`. */
   paraPayload(): PropostaCadastro {
     const valores = this.formulario.getRawValue();
     const telefone = valores.telefoneContato.trim();
+    const entregaFrete = valores.modalidadeEntrega === 'ENVIO_FRETE';
+    const cep = valores.cepEntrega.trim();
+    const endereco = valores.enderecoEntrega.trim();
+    const frete = entregaFrete ? (this.cotacaoFrete()?.freteEstimado ?? 0) : 0;
     return {
       loteId: this.lote().id,
       mensagem: valores.mensagem.trim(),
       valorOfertado: Number(valores.valorOfertado),
       quantidadeKgSolicitada: Number(valores.quantidadeKgSolicitada),
       ...(telefone ? { telefoneContato: telefone } : {}),
+      modalidadeEntrega: valores.modalidadeEntrega,
+      ...(entregaFrete && cep ? { cepEntrega: cep } : {}),
+      ...(entregaFrete && endereco ? { enderecoEntrega: endereco } : {}),
+      valorFrete: frete,
     };
   }
 

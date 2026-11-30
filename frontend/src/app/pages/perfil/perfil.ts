@@ -1,9 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { UsuarioPerfil, UsuarioService } from '../../services/usuario.service';
 import { AvaliacaoService, AvaliacoesResumo } from '../../services/avaliacao.service';
 import {
   Proposta,
@@ -24,17 +26,25 @@ type FiltroNegociacao = 'ativas' | 'concluidas' | 'todas';
 /** Perfil autenticado e histórico com os contratos de API atualmente disponíveis. */
 @Component({
   selector: 'app-perfil',
-  imports: [RouterLink, DecimalPipe],
+  imports: [RouterLink, DecimalPipe, FormsModule],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css',
 })
 export class Perfil {
   private readonly autenticacao = inject(AuthService);
+  private readonly usuarioApi = inject(UsuarioService);
   private readonly propostasApi = inject(PropostaService);
   private readonly avaliacoesApi = inject(AvaliacaoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly lotesApi = inject(LoteRetalhoService);
   private readonly notificacoes = inject(NotificationService);
+
+  readonly perfilUsuario = signal<UsuarioPerfil | null>(null);
+  readonly editandoPerfil = signal(false);
+  readonly salvandoPerfil = signal(false);
+  readonly nomeCompletoEdit = signal('');
+  readonly emailEdit = signal('');
+  readonly telefoneEdit = signal('');
 
   readonly sessao = computed(() => this.autenticacao.sessao());
   readonly username = computed(() => this.sessao()?.username || 'Usuário autenticado');
@@ -101,7 +111,65 @@ export class Perfil {
   constructor() {
     this.carregar();
     this.carregarReputacao();
+    this.carregarPerfilUsuario();
     if (this.podeVerRecebidas()) this.carregarLotes();
+  }
+
+  carregarPerfilUsuario(): void {
+    this.usuarioApi
+      .meuPerfil()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (perfil) => {
+          this.perfilUsuario.set(perfil);
+          this.nomeCompletoEdit.set(perfil.nomeCompleto);
+          this.emailEdit.set(perfil.email || '');
+          this.telefoneEdit.set(perfil.telefoneContato || '');
+        },
+        error: () => {},
+      });
+  }
+
+  iniciarEdicaoPerfil(): void {
+    const p = this.perfilUsuario();
+    if (p) {
+      this.nomeCompletoEdit.set(p.nomeCompleto);
+      this.emailEdit.set(p.email || '');
+      this.telefoneEdit.set(p.telefoneContato || '');
+    }
+    this.editandoPerfil.set(true);
+  }
+
+  cancelarEdicaoPerfil(): void {
+    this.editandoPerfil.set(false);
+  }
+
+  salvarPerfil(): void {
+    const nome = this.nomeCompletoEdit().trim();
+    if (!nome) {
+      this.notificacoes.erro('Informe seu nome completo.');
+      return;
+    }
+    this.salvandoPerfil.set(true);
+    this.usuarioApi
+      .atualizarPerfil({
+        nomeCompleto: nome,
+        email: this.emailEdit().trim() || undefined,
+        telefoneContato: this.telefoneEdit().trim() || undefined,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (atualizado) => {
+          this.perfilUsuario.set(atualizado);
+          this.editandoPerfil.set(false);
+          this.salvandoPerfil.set(false);
+          this.notificacoes.sucesso('Perfil atualizado com sucesso!');
+        },
+        error: () => {
+          this.salvandoPerfil.set(false);
+          this.notificacoes.erro('Não foi possível salvar os dados do perfil.');
+        },
+      });
   }
 
   carregarReputacao(): void {

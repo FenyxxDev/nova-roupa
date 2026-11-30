@@ -82,14 +82,27 @@
               >Meu perfil</a
             >
           </li>
+          @if (isAdmin()) {
+            <li>
+              <a
+                routerLink="/admin"
+                routerLinkActive="navegacao__link--ativo"
+                ariaCurrentWhenActive="page"
+                (click)="fecharMenu()"
+                >Admin</a
+              >
+            </li>
+          }
         }
       </ul>
 
       <div class="navegacao__sessao">
         @if (autenticado()) {
+          <app-notificacao-sino />
           <span class="navegacao__usuario">Olá, {{ username() }}</span>
           <button type="button" class="botao botao--secundario" (click)="sair()">Sair</button>
         } @else {
+          <a class="botao botao--discreto" routerLink="/cadastro" (click)="fecharMenu()">Cadastrar</a>
           <a class="botao botao--primario" routerLink="/login" (click)="fecharMenu()">Entrar</a>
         }
       </div>

@@ -1,0 +1,53 @@
+<div class="sino-container">
+  <button
+    type="button"
+    class="sino-botao"
+    (click)="alternar()"
+    [attr.aria-expanded]="aberto()"
+    title="Notificações"
+    aria-label="Notificações"
+  >
+    <span class="sino-icone" aria-hidden="true">🔔</span>
+    @if (naoLidas() > 0) {
+      <span class="sino-badge" aria-label="{{ naoLidas() }} não lidas">{{ naoLidas() }}</span>
+    }
+  </button>
+
+  @if (aberto()) {
+    <div class="sino-dropdown cartao" role="dialog" aria-label="Central de Notificações">
+      <header class="sino-dropdown__topo">
+        <h3 class="sino-dropdown__titulo">Notificações</h3>
+        <button type="button" class="sino-fechar" (click)="fechar()" title="Fechar">✕</button>
+      </header>
+
+      <ul class="sino-lista">
+        @if (feed().length === 0) {
+          <li class="sino-vazio texto-suave texto-pequeno">Nenhuma notificação encontrada.</li>
+        } @else {
+          @for (item of feed(); track item.id) {
+            <li
+              class="sino-item"
+              [class.sino-item--nao-lida]="!item.lida"
+              (click)="clicarNotificacao(item)"
+            >
+              <div class="sino-item__conteudo">
+                <p class="sino-item__mensagem">{{ item.mensagem }}</p>
+                <span class="sino-item__data">{{ formatarData(item.dataCriacao) }}</span>
+              </div>
+              @if (!item.lida) {
+                <button
+                  type="button"
+                  class="sino-item__marcar"
+                  (click)="marcarComoLida(item, $event)"
+                  title="Marcar como lida"
+                >
+                  ✓
+                </button>
+              }
+            </li>
+          }
+        }
+      </ul>
+    </div>
+  }
+</div>

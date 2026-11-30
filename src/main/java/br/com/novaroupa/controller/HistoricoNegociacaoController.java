@@ -26,6 +26,15 @@ public class HistoricoNegociacaoController {
         this.service = service;
     }
 
+    /** Lista paginada, mais recente primeiro, das propostas enviadas e recebidas pelo usuário logado. */
+    @GetMapping("/me")
+    @PreAuthorize("hasAnyRole('COMPRADOR', 'VENDEDOR', 'ADMIN')")
+    public Page<NegociacaoHistoricoDTO> meuHistorico(@RequestParam(defaultValue = "0") @Min(0) int page,
+                                                     @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+                                                     Authentication authentication) {
+        return service.meuHistorico(authentication.getName(), page, size);
+    }
+
     /** Lista paginada, mais recente primeiro, das propostas enviadas e recebidas pelo usuário. */
     @GetMapping("/usuario/{usuarioId}")
     @PreAuthorize("hasAnyRole('COMPRADOR', 'VENDEDOR', 'ADMIN')")

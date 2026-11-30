@@ -1,0 +1,10 @@
+.recuperacao {
+  display: flex;
+  justify-content: center;
+  padding: var(--esp-7, 48px) var(--esp-4, 16px);
+}
+
+.recuperacao__cartao {
+  width: 100%;
+  max-width: 460px;
+}

@@ -1,0 +1,133 @@
+<section class="cadastro" aria-labelledby="titulo-cadastro">
+  <div class="cadastro__cartao cartao">
+    <h1 id="titulo-cadastro">Criar Conta na Nova Roupa</h1>
+    <p class="texto-suave">
+      Cadastre-se como comprador ou vendedor para participar do marketplace circular.
+    </p>
+
+    @if (erro()) {
+      <div class="aviso aviso--erro" role="alert">
+        <span aria-hidden="true">!</span>
+        <span>{{ erro() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="submeter()" novalidate class="mt-4">
+      <div class="campo">
+        <label class="campo__rotulo" for="tipoPerfil">
+          Perfil de Atuação
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <select id="tipoPerfil" formControlName="tipoPerfil" required>
+          <option value="COMPRADOR">Comprador (procuro retalhos para reaproveitamento)</option>
+          <option value="VENDEDOR">Vendedor (tenho sobras e retalhos para ofertar)</option>
+        </select>
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="username">
+          Nome de Usuário (login)
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          placeholder="ex: mariasilva"
+          required
+        />
+        @if (formulario.controls.username.invalid && formulario.controls.username.touched) {
+          <p class="campo__erro">
+            @if (formulario.controls.username.errors?.['required']) {
+              Informe o usuário.
+            } @else if (formulario.controls.username.errors?.['minlength']) {
+              Mínimo de 3 caracteres.
+            }
+          </p>
+        }
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="nomeCompleto">
+          Nome Completo / Razão Social
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="nomeCompleto"
+          type="text"
+          formControlName="nomeCompleto"
+          placeholder="ex: Oficina Criativa Maria Silva"
+          required
+        />
+        @if (formulario.controls.nomeCompleto.invalid && formulario.controls.nomeCompleto.touched) {
+          <p class="campo__erro">Informe seu nome completo ou da empresa.</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="email">
+          E-mail de Contato
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="ex: contato@exemplo.com"
+          required
+        />
+        @if (formulario.controls.email.invalid && formulario.controls.email.touched) {
+          <p class="campo__erro">Informe um e-mail válido.</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="telefoneContato">
+          Telefone / WhatsApp
+        </label>
+        <input
+          id="telefoneContato"
+          type="tel"
+          formControlName="telefoneContato"
+          placeholder="ex: (81) 99999-0000"
+        />
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="password">
+          Senha
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <div class="campo__com-acao">
+          <input
+            id="password"
+            [type]="senhaVisivel() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="new-password"
+            required
+          />
+          <button
+            type="button"
+            class="botao botao--discreto"
+            (click)="alternarSenha()"
+            [attr.aria-pressed]="senhaVisivel()"
+          >
+            {{ senhaVisivel() ? 'Ocultar' : 'Mostrar' }}
+          </button>
+        </div>
+        @if (formulario.controls.password.invalid && formulario.controls.password.touched) {
+          <p class="campo__erro">A senha deve ter no mínimo 6 caracteres.</p>
+        }
+      </div>
+
+      <button type="submit" class="botao botao--primario botao--bloco mt-4" [disabled]="enviando()">
+        {{ enviando() ? 'Criando conta…' : 'Cadastrar e Entrar' }}
+      </button>
+    </form>
+
+    <p class="texto-pequeno texto-suave mt-4 mb-0">
+      Já possui uma conta? <a routerLink="/login">Fazer login</a> · <a routerLink="/">Voltar ao início</a>
+    </p>
+  </div>
+</section>

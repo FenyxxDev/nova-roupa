@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PropostaModal } from '../../components/proposta-modal/proposta-modal';
+import { PropostaChat } from '../../components/proposta-chat/proposta-chat';
+import { PagamentoPixModal } from '../../components/pagamento-pix-modal/pagamento-pix-modal';
 import { LoteResponse } from '../../models/lote-response.model';
 import {
   LoteNegociavel,
@@ -48,7 +50,7 @@ export const ACOES_PROPOSTA: readonly AcaoProposta[] = [
  */
 @Component({
   selector: 'app-propostas',
-  imports: [PropostaModal],
+  imports: [PropostaModal, PropostaChat, PagamentoPixModal],
   templateUrl: './propostas.html',
   styleUrl: './propostas.css',
 })
@@ -75,6 +77,26 @@ export class Propostas {
   readonly aba = signal<AbaPropostas>(this.podeVerRecebidas() ? 'recebidas' : 'minhas');
   readonly loteDoModal = signal<LoteNegociavel | null>(null);
   readonly propostaEmResposta = signal<Proposta | null>(null);
+  readonly chatAbertoId = signal<number | null>(null);
+  readonly pixModalPropostaId = signal<number | null>(null);
+  readonly pixSomenteConsulta = signal(false);
+
+  alternarChat(propostaId: number): void {
+    this.chatAbertoId.update((atual) => (atual === propostaId ? null : propostaId));
+  }
+
+  abrirPix(propostaId: number, somenteConsulta = false): void {
+    this.pixSomenteConsulta.set(somenteConsulta);
+    this.pixModalPropostaId.set(propostaId);
+  }
+
+  fecharPix(): void {
+    this.pixModalPropostaId.set(null);
+  }
+
+  aoPagarPix(): void {
+    this.carregar();
+  }
 
   /** Propostas da aba ativa, para o template não repetir a condição. */
   readonly propostasVisiveis = computed(() =>

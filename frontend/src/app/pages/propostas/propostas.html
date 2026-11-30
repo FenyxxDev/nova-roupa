@@ -103,7 +103,20 @@
             </div>
             <div>
               <dt class="texto-pequeno texto-suave">Total estimado</dt>
-              <dd>{{ formatarReais(proposta.valorOfertado * proposta.quantidadeKg) }}</dd>
+              <dd>{{ formatarReais(proposta.valorOfertado * proposta.quantidadeKg + (proposta.valorFrete ?? 0)) }}</dd>
+            </div>
+            <div>
+              <dt class="texto-pequeno texto-suave">Entrega</dt>
+              <dd>
+                @if (proposta.modalidadeEntrega === 'ENVIO_FRETE') {
+                  Envio ({{ formatarReais(proposta.valorFrete ?? 0) }})
+                  @if (proposta.enderecoEntrega) {
+                    · {{ proposta.enderecoEntrega }}
+                  }
+                } @else {
+                  Retirada no local
+                }
+              </dd>
             </div>
             @if (proposta.telefoneContato) {
               <div>
@@ -115,8 +128,36 @@
 
           <p class="propostas__mensagem">{{ proposta.mensagem }}</p>
 
-          @if (aba() === 'recebidas' && proposta.status === 'PENDENTE') {
-            <div class="linha propostas__acoes">
+          <div class="linha propostas__acoes mt-2">
+            <button
+              type="button"
+              class="botao botao--discreto"
+              (click)="alternarChat(proposta.id)"
+            >
+              {{ chatAbertoId() === proposta.id ? 'Fechar mensagens 💬' : 'Ver mensagens e chat 💬' }}
+            </button>
+
+            @if (aba() === 'minhas' && proposta.status === 'ACEITA') {
+              <button
+                type="button"
+                class="botao botao--primario"
+                (click)="abrirPix(proposta.id, false)"
+              >
+                Pagar com Pix 💳
+              </button>
+            }
+
+            @if (proposta.status === 'CONCLUIDA') {
+              <button
+                type="button"
+                class="botao botao--secundario"
+                (click)="abrirPix(proposta.id, true)"
+              >
+                Comprovante Pix ✓
+              </button>
+            }
+
+            @if (aba() === 'recebidas' && proposta.status === 'PENDENTE') {
               <button
                 type="button"
                 class="botao botao--secundario"
@@ -129,7 +170,14 @@
                   {{ acao.rotulo }}
                 </button>
               }
-            </div>
+            }
+          </div>
+
+          @if (chatAbertoId() === proposta.id) {
+            <app-proposta-chat
+              [propostaId]="proposta.id"
+              [outroUsuario]="aba() === 'recebidas' ? proposta.comprador : proposta.vendedor"
+            />
           }
         </li>
       }
@@ -142,6 +190,15 @@
       [propostaOriginal]="propostaEmResposta()"
       (fechar)="fecharModal()"
       (enviada)="aoEnviarContraproposta()"
+    />
+  }
+
+  @if (pixModalPropostaId(); as pixPropostaId) {
+    <app-pagamento-pix-modal
+      [propostaId]="pixPropostaId"
+      [somenteConsulta]="pixSomenteConsulta()"
+      (fechar)="fecharPix()"
+      (pago)="aoPagarPix()"
     />
   }
 </section>

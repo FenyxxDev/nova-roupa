@@ -1,0 +1,86 @@
+.pix-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  padding: var(--esp-4, 16px);
+}
+
+.pix-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--cor-superficie, #ffffff);
+}
+
+.pix-modal__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--esp-3, 12px);
+  margin-bottom: var(--esp-4, 16px);
+}
+
+.pix-modal__topo h2 {
+  margin: var(--esp-1, 4px) 0 0 0;
+  font-size: 1.25rem;
+}
+
+.pix-modal__centro {
+  text-align: center;
+  padding: var(--esp-6, 24px);
+}
+
+.pix-modal__corpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3, 12px);
+}
+
+.pix-modal__resumo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--esp-3, 12px);
+  background: var(--cor-superficie-suave, #f8fafc);
+  border-radius: var(--raio-medio, 8px);
+  border: 1px solid var(--cor-borda, #e2e8f0);
+}
+
+.pix-modal__valor {
+  display: block;
+  font-size: 1.4rem;
+  color: var(--cor-primaria, #0f766e);
+}
+
+.pix-modal__qr {
+  display: flex;
+  justify-content: center;
+  padding: var(--esp-3, 12px);
+  background: #ffffff;
+  border: 1px dashed var(--cor-borda, #cbd5e1);
+  border-radius: var(--raio-medio, 8px);
+}
+
+.pix-modal__copia {
+  display: flex;
+  gap: var(--esp-2, 8px);
+}
+
+.pix-modal__copia input {
+  flex: 1 1 auto;
+  font-family: monospace;
+  font-size: 0.8rem;
+}
+
+.pix-modal__acoes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2, 8px);
+  margin-top: var(--esp-2, 8px);
+  text-align: center;
+}

@@ -1,0 +1,49 @@
+<section class="recuperacao" aria-labelledby="titulo-redefinir">
+  <div class="recuperacao__cartao cartao">
+    <h1 id="titulo-redefinir">Criar Nova Senha</h1>
+    <p class="texto-suave">
+      Cole o token enviado para o seu e-mail e defina uma nova senha segura.
+    </p>
+
+    @if (erro(); as msg) {
+      <div class="aviso aviso--erro mt-3" role="alert">{{ msg }}</div>
+    }
+
+    <form [formGroup]="formulario" (ngSubmit)="submeter()" novalidate class="mt-4">
+      <div class="campo">
+        <label class="campo__rotulo" for="token">
+          Token de Recuperação
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <input id="token" type="text" formControlName="token" placeholder="Cole o token recebido" required />
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="novaSenha">
+          Nova Senha
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <input id="novaSenha" type="password" formControlName="novaSenha" autocomplete="new-password" required />
+        @if (formulario.controls.novaSenha.invalid && formulario.controls.novaSenha.touched) {
+          <p class="campo__erro">A senha deve ter no mínimo 6 caracteres.</p>
+        }
+      </div>
+
+      <div class="campo">
+        <label class="campo__rotulo" for="confirmacao">
+          Confirmar Nova Senha
+          <span class="campo__obrigatorio" aria-hidden="true">*</span>
+        </label>
+        <input id="confirmacao" type="password" formControlName="confirmacao" autocomplete="new-password" required />
+      </div>
+
+      <button type="submit" class="botao botao--primario botao--bloco mt-3" [disabled]="enviando()">
+        {{ enviando() ? 'Salvando…' : 'Salvar nova senha' }}
+      </button>
+    </form>
+
+    <p class="texto-pequeno texto-suave mt-4 mb-0">
+      <a routerLink="/esqueci-senha">Solicitar novo token</a> · <a routerLink="/login">Voltar ao login</a>
+    </p>
+  </div>
+</section>

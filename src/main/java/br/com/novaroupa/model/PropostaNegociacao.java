@@ -54,6 +54,19 @@ public class PropostaNegociacao {
     @Column(name = "quantidade_kg")
     private Double quantidadeKg;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "modalidade_entrega", length = 25)
+    private ModalidadeEntrega modalidadeEntrega = ModalidadeEntrega.RETIRADA_LOCAL;
+
+    @Column(name = "cep_entrega", length = 10)
+    private String cepEntrega;
+
+    @Column(name = "endereco_entrega", length = 300)
+    private String enderecoEntrega;
+
+    @Column(name = "valor_frete")
+    private Double valorFrete = 0.0;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -163,4 +176,21 @@ public class PropostaNegociacao {
     public LocalDateTime getDataAtualizacao() {
         return dataAtualizacao;
     }
+
+    public ModalidadeEntrega getModalidadeEntrega() {
+        return modalidadeEntrega != null ? modalidadeEntrega : ModalidadeEntrega.RETIRADA_LOCAL;
+    }
+
+    public void setModalidadeEntrega(ModalidadeEntrega modalidadeEntrega) {
+        this.modalidadeEntrega = modalidadeEntrega != null ? modalidadeEntrega : ModalidadeEntrega.RETIRADA_LOCAL;
+    }
+
+    public String getCepEntrega() { return cepEntrega; }
+    public void setCepEntrega(String cepEntrega) { this.cepEntrega = cepEntrega; }
+
+    public String getEnderecoEntrega() { return enderecoEntrega; }
+    public void setEnderecoEntrega(String enderecoEntrega) { this.enderecoEntrega = enderecoEntrega; }
+
+    public Double getValorFrete() { return valorFrete != null ? valorFrete : 0.0; }
+    public void setValorFrete(Double valorFrete) { this.valorFrete = valorFrete != null ? valorFrete : 0.0; }
 }

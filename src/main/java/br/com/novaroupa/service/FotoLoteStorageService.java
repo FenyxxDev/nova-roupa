@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class FotoLoteStorageService {
+public class FotoLoteStorageService implements StorageService {
     public static final long MAX_BYTES = 2L * 1024 * 1024;
     private static final int MAX_ARQUIVOS = 3;
     private final Path diretorio;

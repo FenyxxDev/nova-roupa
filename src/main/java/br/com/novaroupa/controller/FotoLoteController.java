@@ -1,8 +1,8 @@
 package br.com.novaroupa.controller;
 
 import br.com.novaroupa.dto.UploadFotosResponseDTO;
-import br.com.novaroupa.service.FotoLoteStorageService;
 import br.com.novaroupa.service.LoteRetalhoService;
+import br.com.novaroupa.service.StorageService;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
@@ -23,10 +23,10 @@ import java.nio.file.Files;
 @RestController
 @RequestMapping("/api")
 public class FotoLoteController {
-    private final FotoLoteStorageService storage;
+    private final StorageService storage;
     private final LoteRetalhoService lotes;
 
-    public FotoLoteController(FotoLoteStorageService storage, LoteRetalhoService lotes) {
+    public FotoLoteController(StorageService storage, LoteRetalhoService lotes) {
         this.storage = storage;
         this.lotes = lotes;
     }

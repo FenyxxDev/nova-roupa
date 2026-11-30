@@ -50,7 +50,14 @@ springdoc:
 
 app:
   storage:
+    provider: ${STORAGE_PROVIDER:local}
     dir: ${PHOTO_STORAGE_DIR:./data/uploads}
+  frontend:
+    url: ${FRONTEND_URL:http://localhost:4200}
+  pagamento:
+    mercado-pago:
+      access-token: ${MERCADO_PAGO_ACCESS_TOKEN:}
+      webhook-url: ${MERCADO_PAGO_WEBHOOK_URL:}
   demo:
     seed:
       enabled: ${DEMO_SEED_ENABLED:true}

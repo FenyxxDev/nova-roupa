@@ -8,6 +8,7 @@ target/
 Thumbs.db
 Desktop.ini
 # Dados locais de execução (SQLite, uploads e banco de testes)
+.env
 data/
 extensao.db
 *.db-journal

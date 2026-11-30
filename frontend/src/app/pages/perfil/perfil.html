@@ -13,13 +13,48 @@
   <section class="cartao perfil__identidade" aria-label="Dados do perfil">
     <div class="perfil__avatar" aria-hidden="true">{{ username().slice(0, 1).toUpperCase() }}</div>
     <div class="perfil__identidade-conteudo">
-      <p class="texto-pequeno texto-suave">Usuário</p>
-      <h2>{{ username() }}</h2>
-      <div class="linha perfil__papeis" aria-label="Papéis da conta">
+      <p class="texto-pequeno texto-suave">Usuário: <strong>{{ username() }}</strong></p>
+      <h2>{{ perfilUsuario()?.nomeCompleto || username() }}</h2>
+      @if (perfilUsuario(); as p) {
+        <p class="texto-pequeno texto-suave mb-1">
+          ✉ {{ p.email || 'E-mail não cadastrado' }} · ✆ {{ p.telefoneContato || 'Telefone não cadastrado' }}
+        </p>
+      }
+      <div class="linha perfil__papeis mt-2" aria-label="Papéis da conta">
         @for (papel of papeis(); track papel) {
           <span class="selo selo--neutro">{{ rotuloPapel(papel) }}</span>
         }
+        @if (!editandoPerfil()) {
+          <button type="button" class="botao botao--discreto" (click)="iniciarEdicaoPerfil()">
+            ✎ Editar dados
+          </button>
+        }
       </div>
+
+      @if (editandoPerfil()) {
+        <div class="perfil__edicao-form mt-3">
+          <div class="campo">
+            <label class="campo__rotulo" for="nomeCompletoEdit">Nome Completo</label>
+            <input id="nomeCompletoEdit" type="text" [ngModel]="nomeCompletoEdit()" (ngModelChange)="nomeCompletoEdit.set($event)" />
+          </div>
+          <div class="campo">
+            <label class="campo__rotulo" for="emailEdit">E-mail</label>
+            <input id="emailEdit" type="email" [ngModel]="emailEdit()" (ngModelChange)="emailEdit.set($event)" />
+          </div>
+          <div class="campo">
+            <label class="campo__rotulo" for="telefoneEdit">Telefone / WhatsApp</label>
+            <input id="telefoneEdit" type="tel" [ngModel]="telefoneEdit()" (ngModelChange)="telefoneEdit.set($event)" />
+          </div>
+          <div class="linha mt-2">
+            <button type="button" class="botao botao--primario" [disabled]="salvandoPerfil()" (click)="salvarPerfil()">
+              {{ salvandoPerfil() ? 'Salvando…' : 'Salvar dados' }}
+            </button>
+            <button type="button" class="botao botao--secundario" [disabled]="salvandoPerfil()" (click)="cancelarEdicaoPerfil()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      }
     </div>
     <aside class="perfil__reputacao" aria-label="Reputação">
       <span class="perfil__reputacao-icone" aria-hidden="true">★</span>

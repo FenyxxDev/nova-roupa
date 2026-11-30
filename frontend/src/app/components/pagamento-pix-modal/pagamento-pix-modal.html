@@ -1,0 +1,87 @@
+<div class="pix-backdrop" role="dialog" aria-modal="true" aria-labelledby="titulo-pix">
+  <div class="pix-modal cartao">
+    <header class="pix-modal__topo">
+      <div>
+        <span class="selo selo--info">Checkout Pix</span>
+        <h2 id="titulo-pix">Pagamento da Proposta #{{ propostaId }}</h2>
+      </div>
+      <button type="button" class="botao botao--discreto" (click)="fechar.emit()" aria-label="Fechar">✕</button>
+    </header>
+
+    @if (carregando()) {
+      <p class="texto-suave pix-modal__centro">Gerando cobrança Pix segura…</p>
+    } @else if (erro(); as msg) {
+      <div class="aviso aviso--erro" role="alert">{{ msg }}</div>
+    } @else if (pagamento(); as pag) {
+      <div class="pix-modal__corpo">
+        <div class="pix-modal__resumo">
+          <div>
+            <span class="texto-pequeno texto-suave">Valor Total</span>
+            <strong class="pix-modal__valor">{{ formatarReais(pag.valorTotal) }}</strong>
+          </div>
+          <span
+            class="selo"
+            [class.selo--sucesso]="pag.status === 'APROVADO'"
+            [class.selo--aviso]="pag.status === 'PENDENTE'"
+            [class.selo--erro]="pag.status === 'REJEITADO' || pag.status === 'CANCELADO'"
+          >
+            {{ pag.status }}
+          </span>
+        </div>
+
+        <p class="texto-pequeno texto-suave">
+          Gateway: <strong>{{ pag.gateway === 'MERCADO_PAGO' ? 'Mercado Pago (Pix Oficial)' : 'Mercado Pago Sandbox (Simulador Local)' }}</strong>
+          @if (pag.idExterno) {
+            · Ref: <code>{{ pag.idExterno }}</code>
+          }
+        </p>
+
+        @if (pag.status === 'APROVADO') {
+          <div class="aviso aviso--sucesso" role="status">
+            <strong>Pagamento confirmado!</strong> A negociação foi concluída automaticamente e ambas as partes foram notificadas.
+          </div>
+        } @else {
+          @if (pag.qrCodeBase64) {
+            <div class="pix-modal__qr">
+              <img [src]="pag.qrCodeBase64" alt="QR Code Pix para pagamento" width="220" height="220" />
+            </div>
+          }
+
+          @if (pag.qrCodeCopiaCola) {
+            <div class="campo">
+              <label class="campo__rotulo" for="pix-copia-cola">Pix Copia e Cola</label>
+              <div class="pix-modal__copia">
+                <input id="pix-copia-cola" type="text" [value]="pag.qrCodeCopiaCola" readonly />
+                <button type="button" class="botao botao--primario" (click)="copiarCodigo()">
+                  {{ copiado() ? 'Copiado ✓' : 'Copiar' }}
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (pag.ticketUrl) {
+            <p class="texto-pequeno">
+              <a [href]="pag.ticketUrl" target="_blank" rel="noopener noreferrer">Abrir comprovante no Mercado Pago ↗</a>
+            </p>
+          }
+
+          <div class="pix-modal__acoes">
+            @if (pag.gateway === 'SANDBOX_PIX') {
+              <button
+                type="button"
+                class="botao botao--primario botao--bloco"
+                [disabled]="confirmando()"
+                (click)="confirmarSandbox()"
+              >
+                {{ confirmando() ? 'Confirmando pagamento…' : 'Simular Confirmação de Pagamento Pix (Sandbox)' }}
+              </button>
+            }
+            <p class="texto-pequeno texto-suave mb-0">
+              Aguardando confirmação bancária automaticamente (atualização a cada 5s).
+            </p>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

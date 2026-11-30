@@ -12,6 +12,9 @@ services:
       MAIL_PORT: 1025
       MAIL_HEALTH_ENABLED: "false"
       PHOTO_STORAGE_DIR: /data/uploads
+      FRONTEND_URL: http://localhost:4200
+      MERCADO_PAGO_ACCESS_TOKEN: ${MERCADO_PAGO_ACCESS_TOKEN:-}
+      MERCADO_PAGO_WEBHOOK_URL: ${MERCADO_PAGO_WEBHOOK_URL:-}
     volumes:
       - nova-roupa-data:/data
     ports:
@@ -24,6 +27,10 @@ services:
       interval: 10s
       timeout: 5s
       retries: 12
+    networks:
+      default:
+        aliases:
+          - nova-roupa-api
 
   frontend:
     build:

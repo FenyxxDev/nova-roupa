@@ -52,6 +52,14 @@ public class HistoricoNegociacaoService {
                 .map(proposta -> NegociacaoHistoricoDTO.de(proposta, usuarioId));
     }
 
+    public Page<NegociacaoHistoricoDTO> meuHistorico(String username, int page, int size) {
+        Usuario usuario = usuarioRepository.findByUsername(username).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado"));
+        Pageable pageable = PageRequest.of(page, size, MAIS_RECENTE_PRIMEIRO);
+        return propostaRepository.findHistoricoDoUsuario(usuario.getId(), pageable)
+                .map(proposta -> NegociacaoHistoricoDTO.de(proposta, usuario.getId()));
+    }
+
     /** Cada usuário vê só o próprio histórico; o perfil ADMIN pode auditar o de qualquer um. */
     private void validarPermissao(Usuario alvo, String solicitante) {
         if (Objects.equals(alvo.getUsername(), solicitante)) {

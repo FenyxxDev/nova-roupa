@@ -46,6 +46,10 @@ public class Usuario {
     @Column(length = 30)
     private String telefoneContato;
 
+    @Size(max = 255)
+    @Column(name = "senha", length = 255)
+    private String senha;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -58,6 +62,9 @@ public class Usuario {
     @NotNull
     @Column(nullable = false)
     private Integer totalAvaliacoes = 0;
+
+    @Column(name = "ativo")
+    private Boolean ativo = true;
 
     @NotNull
     @Column(nullable = false, updatable = false)
@@ -152,5 +159,21 @@ public class Usuario {
 
     public LocalDateTime getDataCadastro() {
         return dataCadastro;
+    }
+
+    public String getSenha() {
+        return senha;
+    }
+
+    public void setSenha(String senha) {
+        this.senha = senha;
+    }
+
+    public boolean isAtivo() {
+        return ativo == null || ativo;
+    }
+
+    public void setAtivo(boolean ativo) {
+        this.ativo = ativo;
     }
 }

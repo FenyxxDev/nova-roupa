@@ -4,6 +4,7 @@ import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { LoginRequest } from '../models/login-request.model';
 import { LoginResponse } from '../models/login-response.model';
+import { RegistroRequest } from '../models/registro-request.model';
 
 /** Papéis suportados pelo backend (`roles` do token, com prefixo `ROLE_`). */
 export type PapelUsuario = 'ROLE_COMPRADOR' | 'ROLE_VENDEDOR' | 'ROLE_ADMIN';
@@ -47,6 +48,20 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, dados).pipe(
       tap((resposta) => this.registarSessao(resposta)),
     );
+  }
+
+  registrar(dados: RegistroRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/registro`, dados).pipe(
+      tap((resposta) => this.registarSessao(resposta)),
+    );
+  }
+
+  esqueciSenha(identificador: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/esqueci-senha`, { identificador });
+  }
+
+  redefinirSenha(token: string, novaSenha: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>(`${this.apiUrl}/redefinir-senha`, { token, novaSenha });
   }
 
   logout(): void {
