@@ -30,18 +30,14 @@
 }
 
 .admin__kpi-valor {
-  color: var(--cor-primaria, #0f766e);
-}
-
-.admin__abas {
-  display: flex;
-  gap: var(--esp-2, 8px);
-  flex-wrap: wrap;
+  color: var(--cor-terracota, #e59866);
 }
 
 .admin__aba--ativa {
-  background-color: var(--cor-primaria, #0f766e);
-  color: #ffffff;
+  background-color: var(--cor-terracota, #e59866);
+  color: #121820;
+  border-color: var(--cor-terracota, #e59866);
+  font-weight: 700;
 }
 
 .admin__tabela-wrap {
