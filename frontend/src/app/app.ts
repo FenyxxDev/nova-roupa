@@ -25,12 +25,33 @@ export class App {
   readonly podePublicar = computed(() => this.auth.isVendedor());
   readonly isAdmin = computed(() => this.auth.isAdmin());
   readonly menuAberto = signal(false);
+  readonly temaEscuro = signal(true);
   readonly anoAtual = new Date().getFullYear();
 
   constructor() {
+    // Inicializa preferência de tema do usuário (padrão escuro ativado)
+    const salvo = localStorage.getItem('tema_preferido');
+    if (salvo === 'claro') {
+      this.temaEscuro.set(false);
+      document.documentElement.setAttribute('data-theme', 'claro');
+    } else {
+      this.temaEscuro.set(true);
+      document.documentElement.setAttribute('data-theme', 'escuro');
+    }
+
     effect(() => {
       if (this.autenticado()) this.notificacoes.conectarTempoReal();
       else this.notificacoes.desconectarTempoReal();
+    });
+  }
+
+  alternarTema(): void {
+    this.temaEscuro.update((escuro) => {
+      const proximo = !escuro;
+      const valor = proximo ? 'escuro' : 'claro';
+      document.documentElement.setAttribute('data-theme', valor);
+      localStorage.setItem('tema_preferido', valor);
+      return proximo;
     });
   }
 

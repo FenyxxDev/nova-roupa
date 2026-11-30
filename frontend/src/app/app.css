@@ -8,10 +8,15 @@
   position: sticky;
   top: 0;
   z-index: 900;
-  background: rgba(246, 245, 242, 0.92);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(20, 27, 36, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--cor-borda);
+  transition: background-color var(--transicao), border-color var(--transicao);
+}
+
+html[data-theme='claro'] .cabecalho {
+  background: rgba(246, 245, 242, 0.92);
 }
 
 .cabecalho__interno {
@@ -25,6 +30,32 @@
   display: inline-flex;
   align-items: center;
   text-decoration: none;
+  transition: transform var(--transicao);
+}
+
+.marca:hover {
+  transform: scale(1.02);
+}
+
+.botao-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: var(--raio-pill);
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-superficie-suave);
+  color: var(--cor-terracota);
+  cursor: pointer;
+  transition: all var(--transicao);
+}
+
+.botao-tema:hover {
+  background: var(--cor-terracota-clara);
+  border-color: var(--cor-terracota);
+  transform: rotate(15deg);
 }
 
 .marca__logo-img {

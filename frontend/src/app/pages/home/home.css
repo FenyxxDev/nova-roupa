@@ -91,6 +91,15 @@
   object-fit: cover;
   border-radius: var(--raio-lg);
   border: 1px solid var(--cor-borda);
+  box-shadow: var(--sombra-2);
+  transition: transform 400ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.abertura__foto:hover img,
+.etapa-fluxo__foto:hover img,
+.faixa-editorial__foto:hover img {
+  transform: scale(1.015);
+  box-shadow: var(--sombra-brilho), var(--sombra-2);
 }
 
 figcaption {
@@ -130,13 +139,19 @@ figcaption {
   gap: var(--esp-3);
   padding: var(--esp-4) 0;
   border-top: 1px solid var(--cor-borda);
+  transition: transform var(--transicao), border-color var(--transicao);
+}
+
+.sequencia li:hover {
+  transform: translateX(4px);
+  border-top-color: var(--cor-terracota);
 }
 
 .sequencia__num {
   font-family: var(--fonte-display);
   font-weight: 700;
   font-size: 0.95rem;
-  color: var(--cor-primaria);
+  color: var(--cor-terracota);
 }
 
 .sequencia h3 {
