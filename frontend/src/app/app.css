@@ -24,24 +24,21 @@
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
-  color: var(--cor-texto);
-  font-family: var(--fonte-display);
-  font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: -0.03em;
 }
 
-.marca__simbolo {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--raio-sm);
-  background: var(--cor-primaria);
-  color: #ffffff;
+.marca__logo-img {
+  display: block;
+  height: 34px;
+  width: auto;
+  max-width: 180px;
+}
+
+.rodape__logo-img {
+  display: block;
+  height: 34px;
+  width: auto;
+  max-width: 180px;
 }
 
 .cabecalho__alternar {
