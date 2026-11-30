@@ -79,7 +79,14 @@ public class AuthController {
     }
 
     @PostMapping("/registro")
-    public ResponseEntity<?> registro(@Valid @RequestBody RegistroRequestDTO request) {
+    public ResponseEntity<?> registro(@Valid @RequestBody RegistroRequestDTO request,
+                                      HttpServletRequest httpRequest) {
+        LoginRateLimiter.Decision decision = loginRateLimiter.tryAcquire(httpRequest.getRemoteAddr());
+        if (!decision.allowed()) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", Long.toString(decision.retryAfterSeconds()))
+                    .body(Map.of("message", "Muitas solicitações. Tente novamente em instantes."));
+        }
         Usuario usuario = usuarioService.registrar(request, passwordEncoder);
         String papel = "ROLE_" + usuario.getTipoPerfil().name();
         Authentication authentication = new UsernamePasswordAuthenticationToken(
@@ -98,7 +105,14 @@ public class AuthController {
     }
 
     @PostMapping("/esqueci-senha")
-    public ResponseEntity<Map<String, String>> esqueciSenha(@Valid @RequestBody EsqueciSenhaRequestDTO request) {
+    public ResponseEntity<Map<String, String>> esqueciSenha(@Valid @RequestBody EsqueciSenhaRequestDTO request,
+                                                            HttpServletRequest httpRequest) {
+        LoginRateLimiter.Decision decision = loginRateLimiter.tryAcquire(httpRequest.getRemoteAddr());
+        if (!decision.allowed()) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header("Retry-After", Long.toString(decision.retryAfterSeconds()))
+                    .body(Map.of("message", "Muitas solicitações. Tente novamente mais tarde."));
+        }
         recuperacaoSenhaService.solicitarRecuperacao(request.identificador());
         return ResponseEntity.ok(Map.of(
                 "message", "Se o usuário ou e-mail existir, enviamos as instruções de recuperação para a caixa de entrada."

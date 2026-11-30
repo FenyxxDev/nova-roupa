@@ -27,6 +27,10 @@ public class UsuarioService {
 
     @Transactional
     public Usuario registrar(RegistroRequestDTO dados, PasswordEncoder passwordEncoder) {
+        if (dados.tipoPerfil() == TipoPerfil.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Não é permitido registrar conta de administrador pela rota pública");
+        }
         if (usuarioRepository.findByUsername(dados.username()).isPresent()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Nome de usuário já está em uso");
         }
