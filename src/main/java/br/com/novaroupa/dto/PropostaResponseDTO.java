@@ -12,14 +12,15 @@ public record PropostaResponseDTO(Long id, Long loteId, String comprador, String
                                   StatusPropostaNegociacao status,
                                   LocalDateTime dataCriacao, LocalDateTime dataAtualizacao,
                                   ModalidadeEntrega modalidadeEntrega, String cepEntrega,
-                                  String enderecoEntrega, Double valorFrete) {
+                                  String enderecoEntrega, Double valorFrete,
+                                  String codigoRastreio) {
     public PropostaResponseDTO(Long id, Long loteId, String comprador, String vendedor,
                                String mensagem, String telefoneContato,
                                Double valorOfertado, Double quantidadeKg,
                                StatusPropostaNegociacao status,
                                LocalDateTime dataCriacao, LocalDateTime dataAtualizacao) {
         this(id, loteId, comprador, vendedor, mensagem, telefoneContato, valorOfertado, quantidadeKg,
-                status, dataCriacao, dataAtualizacao, ModalidadeEntrega.RETIRADA_LOCAL, null, null, 0.0);
+                status, dataCriacao, dataAtualizacao, ModalidadeEntrega.RETIRADA_LOCAL, null, null, 0.0, null);
     }
 
     public static PropostaResponseDTO de(PropostaNegociacao p) {
@@ -28,6 +29,7 @@ public record PropostaResponseDTO(Long id, Long loteId, String comprador, String
                 p.getMensagem(), p.getTelefoneContato(), p.getValorOfertado(), p.getQuantidadeKg(),
                 p.getStatus(),
                 p.getDataCriacao(), p.getDataAtualizacao(),
-                p.getModalidadeEntrega(), p.getCepEntrega(), p.getEnderecoEntrega(), p.getValorFrete());
+                p.getModalidadeEntrega(), p.getCepEntrega(), p.getEnderecoEntrega(), p.getValorFrete(),
+                p.getCodigoRastreio());
     }
 }

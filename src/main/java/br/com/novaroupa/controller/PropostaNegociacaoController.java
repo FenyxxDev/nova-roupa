@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /** Endpoints de envio, consulta e decisão de propostas de negociação. */
 @RestController
@@ -54,5 +55,13 @@ public class PropostaNegociacaoController {
                                                  @Valid @RequestBody PropostaStatusDTO dados,
                                                  Authentication authentication) {
         return service.atualizarStatus(id, dados, authentication.getName());
+    }
+
+    @PatchMapping("/{id}/rastreio")
+    @PreAuthorize("hasAnyRole('VENDEDOR', 'ADMIN')")
+    public PropostaResponseDTO informarRastreio(@PathVariable Long id,
+                                                @RequestBody Map<String, String> body,
+                                                Authentication authentication) {
+        return service.informarRastreio(id, body.get("codigoRastreio"), authentication.getName());
     }
 }

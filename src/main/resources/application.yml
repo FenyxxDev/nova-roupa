@@ -59,6 +59,7 @@ app:
     mercado-pago:
       access-token: ${MERCADO_PAGO_ACCESS_TOKEN:}
       webhook-url: ${MERCADO_PAGO_WEBHOOK_URL:}
+      webhook-secret: ${MERCADO_PAGO_WEBHOOK_SECRET:}
   demo:
     seed:
       enabled: ${DEMO_SEED_ENABLED:true}

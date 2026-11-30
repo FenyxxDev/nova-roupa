@@ -53,6 +53,7 @@ public class PagamentoMercadoPagoService {
     private final HttpClient httpClient;
     private final String accessToken;
     private final String notificationUrl;
+    private final String webhookSecret;
     private final double taxaPlataformaPercentual;
 
     public PagamentoMercadoPagoService(
@@ -63,6 +64,7 @@ public class PagamentoMercadoPagoService {
             ObjectMapper objectMapper,
             @Value("${app.pagamento.mercado-pago.access-token:}") String accessToken,
             @Value("${app.pagamento.mercado-pago.webhook-url:}") String notificationUrl,
+            @Value("${app.pagamento.mercado-pago.webhook-secret:}") String webhookSecret,
             @Value("${app.pagamento.taxa-plataforma-percentual:8.0}") double taxaPlataformaPercentual) {
         this.pagamentoRepository = pagamentoRepository;
         this.propostaRepository = propostaRepository;
@@ -71,6 +73,7 @@ public class PagamentoMercadoPagoService {
         this.objectMapper = objectMapper;
         this.accessToken = accessToken;
         this.notificationUrl = notificationUrl;
+        this.webhookSecret = webhookSecret;
         this.taxaPlataformaPercentual = taxaPlataformaPercentual;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(10))
@@ -159,11 +162,15 @@ public class PagamentoMercadoPagoService {
     }
 
     @Transactional
-    public void processarWebhook(MercadoPagoWebhookDTO payload) {
+    public void processarWebhook(MercadoPagoWebhookDTO payload, String xSignature, String xRequestId) {
         if (payload == null || payload.data() == null || !StringUtils.hasText(payload.data().id())) {
             return;
         }
         String paymentId = payload.data().id();
+        if (StringUtils.hasText(webhookSecret) && !validarAssinaturaHmac(paymentId, xSignature, xRequestId)) {
+            LOGGER.warn("Assinatura HMAC inválida no webhook do Mercado Pago para paymentId={}", paymentId);
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Assinatura de webhook inválida");
+        }
         LOGGER.info("Webhook Mercado Pago recebido para paymentId={}", paymentId);
 
         if (!StringUtils.hasText(accessToken)) {
@@ -203,6 +210,31 @@ public class PagamentoMercadoPagoService {
             pagamentoRepository.save(pagamento);
         } catch (Exception e) {
             LOGGER.error("Erro ao processar webhook do Mercado Pago para paymentId={}", paymentId, e);
+        }
+    }
+
+    private boolean validarAssinaturaHmac(String dataId, String xSignature, String xRequestId) {
+        if (!StringUtils.hasText(xSignature)) return false;
+        String ts = null;
+        String v1 = null;
+        for (String parte : xSignature.split(",")) {
+            String[] kv = parte.trim().split("=", 2);
+            if (kv.length == 2) {
+                if ("ts".equals(kv[0])) ts = kv[1];
+                else if ("v1".equals(kv[0])) v1 = kv[1];
+            }
+        }
+        if (!StringUtils.hasText(ts) || !StringUtils.hasText(v1)) return false;
+        try {
+            String manifest = "id:" + dataId + ";request-id:" + (xRequestId != null ? xRequestId : "") + ";ts:" + ts + ";";
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(webhookSecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            String esperado = java.util.HexFormat.of().formatHex(mac.doFinal(manifest.getBytes(StandardCharsets.UTF_8)));
+            return java.security.MessageDigest.isEqual(
+                    esperado.getBytes(StandardCharsets.UTF_8),
+                    v1.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8));
+        } catch (Exception e) {
+            return false;
         }
     }
 

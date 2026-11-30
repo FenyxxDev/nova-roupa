@@ -67,6 +67,9 @@ public class PropostaNegociacao {
     @Column(name = "valor_frete")
     private Double valorFrete = 0.0;
 
+    @Column(name = "codigo_rastreio", length = 80)
+    private String codigoRastreio;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -193,4 +196,7 @@ public class PropostaNegociacao {
 
     public Double getValorFrete() { return valorFrete != null ? valorFrete : 0.0; }
     public void setValorFrete(Double valorFrete) { this.valorFrete = valorFrete != null ? valorFrete : 0.0; }
+
+    public String getCodigoRastreio() { return codigoRastreio; }
+    public void setCodigoRastreio(String codigoRastreio) { this.codigoRastreio = codigoRastreio; }
 }

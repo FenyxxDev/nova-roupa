@@ -118,6 +118,12 @@
                 }
               </dd>
             </div>
+            @if (proposta.codigoRastreio) {
+              <div>
+                <dt class="texto-pequeno texto-suave">Rastreio</dt>
+                <dd class="mono"><strong>{{ proposta.codigoRastreio }}</strong></dd>
+              </div>
+            }
             @if (proposta.telefoneContato) {
               <div>
                 <dt class="texto-pequeno texto-suave">Contacto</dt>
@@ -179,6 +185,26 @@
               }
             }
           </div>
+
+          @if (aba() === 'recebidas' && (proposta.status === 'ACEITA' || proposta.status === 'CONCLUIDA') && proposta.modalidadeEntrega === 'ENVIO_FRETE') {
+            <div class="linha mt-3">
+              <input
+                type="text"
+                [value]="rastreioInputs()[proposta.id] ?? proposta.codigoRastreio ?? ''"
+                (input)="atualizarInputRastreio(proposta.id, $any($event.target).value)"
+                placeholder="Código de rastreio (ex.: BR123456789BR)"
+                style="max-width: 280px;"
+              />
+              <button
+                type="button"
+                class="botao botao--secundario"
+                [disabled]="salvandoRastreioId() === proposta.id"
+                (click)="salvarRastreio(proposta)"
+              >
+                {{ salvandoRastreioId() === proposta.id ? 'Salvando…' : 'Salvar rastreio' }}
+              </button>
+            </div>
+          }
 
           @if (chatAbertoId() === proposta.id) {
             <app-proposta-chat

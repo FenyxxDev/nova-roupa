@@ -32,6 +32,7 @@ export interface Proposta {
   readonly cepEntrega?: string | null;
   readonly enderecoEntrega?: string | null;
   readonly valorFrete?: number | null;
+  readonly codigoRastreio?: string | null;
 }
 
 /** Corpo aceito por `POST /api/propostas` (`PropostaCadastroDTO`). */

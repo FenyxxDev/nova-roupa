@@ -169,6 +169,29 @@ public class PropostaNegociacaoService {
         return PropostaResponseDTO.de(salva);
     }
 
+    @Transactional
+    public PropostaResponseDTO informarRastreio(Long id, String codigoRastreio, String username) {
+        if (codigoRastreio == null || codigoRastreio.trim().length() < 4 || codigoRastreio.trim().length() > 80) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Informe um código de rastreio válido");
+        }
+        PropostaNegociacao proposta = propostaRepository.findById(id).orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Proposta não encontrada"));
+        if (!proposta.getLote().getVendedor().getUsername().equals(username)) {
+            throw new AccessDeniedException("Somente o vendedor do lote pode informar o código de rastreio");
+        }
+        if (proposta.getStatus() != StatusPropostaNegociacao.ACEITA
+                && proposta.getStatus() != StatusPropostaNegociacao.CONCLUIDA) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "O rastreio só pode ser informado em propostas aceitas ou concluídas");
+        }
+        proposta.setCodigoRastreio(codigoRastreio.trim().toUpperCase());
+        PropostaNegociacao salva = propostaRepository.save(proposta);
+        notificacoes.publicar(proposta.getComprador().getUsername(), "rastreio-atualizado",
+                "Código de rastreio informado para a proposta #" + salva.getId() + ": " + salva.getCodigoRastreio(),
+                Map.of("propostaId", salva.getId(), "codigoRastreio", salva.getCodigoRastreio()));
+        return PropostaResponseDTO.de(salva);
+    }
+
     private void publicarEventoAceite(PropostaNegociacao proposta) {
         LoteRetalho lote = proposta.getLote();
         Usuario vendedor = lote.getVendedor();

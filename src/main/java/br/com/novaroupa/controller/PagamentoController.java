@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -47,8 +48,11 @@ public class PagamentoController {
     }
 
     @PostMapping("/webhook")
-    public ResponseEntity<Map<String, String>> webhook(@RequestBody MercadoPagoWebhookDTO payload) {
-        service.processarWebhook(payload);
+    public ResponseEntity<Map<String, String>> webhook(
+            @RequestBody MercadoPagoWebhookDTO payload,
+            @RequestHeader(value = "x-signature", required = false) String xSignature,
+            @RequestHeader(value = "x-request-id", required = false) String xRequestId) {
+        service.processarWebhook(payload, xSignature, xRequestId);
         return ResponseEntity.ok(Map.of("status", "received"));
     }
 

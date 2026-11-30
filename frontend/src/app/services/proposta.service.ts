@@ -40,4 +40,8 @@ export class PropostaService {
   atualizarStatus(id: number, status: StatusProposta): Observable<Proposta> {
     return this.http.patch<Proposta>(`${this.apiUrl}/${id}/status`, { status });
   }
+
+  informarRastreio(id: number, codigoRastreio: string): Observable<Proposta> {
+    return this.http.patch<Proposta>(`${this.apiUrl}/${id}/rastreio`, { codigoRastreio });
+  }
 }

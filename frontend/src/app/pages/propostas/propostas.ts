@@ -80,6 +80,35 @@ export class Propostas {
   readonly chatAbertoId = signal<number | null>(null);
   readonly pixModalPropostaId = signal<number | null>(null);
   readonly pixSomenteConsulta = signal(false);
+  readonly rastreioInputs = signal<Readonly<Record<number, string>>>({});
+  readonly salvandoRastreioId = signal<number | null>(null);
+
+  atualizarInputRastreio(propostaId: number, valor: string): void {
+    this.rastreioInputs.set({ ...this.rastreioInputs(), [propostaId]: valor });
+  }
+
+  salvarRastreio(proposta: Proposta): void {
+    const codigo = (this.rastreioInputs()[proposta.id] ?? '').trim();
+    if (codigo.length < 4) {
+      this.notificacoes.erro('Informe um código de rastreio válido.');
+      return;
+    }
+    this.salvandoRastreioId.set(proposta.id);
+    this.servico
+      .informarRastreio(proposta.id, codigo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (atualizada) => {
+          this.recebidas.set(this.recebidas().map((p) => (p.id === atualizada.id ? atualizada : p)));
+          this.salvandoRastreioId.set(null);
+          this.notificacoes.sucesso(`Código de rastreio ${atualizada.codigoRastreio} salvo.`);
+        },
+        error: () => {
+          this.salvandoRastreioId.set(null);
+          this.notificacoes.erro('Não foi possível salvar o código de rastreio.');
+        },
+      });
+  }
 
   alternarChat(propostaId: number): void {
     this.chatAbertoId.update((atual) => (atual === propostaId ? null : propostaId));
