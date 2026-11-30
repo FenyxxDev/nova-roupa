@@ -48,4 +48,20 @@ Este projeto já está 100% pré-configurado para subir na internet de graça em
    https://nova-roupa-api.onrender.com/api/pagamentos/webhook
    ```
 3. Marque o evento **`Pagamentos` (`payment`)** e salve.
-4. A partir desse momento, sempre que um comprador pagar o QR Code Pix, o Mercado Pago avisa sua API instantaneamente e conclui a negociação automaticamente!
+4. (Opcional recomendado) Copie o **Secret** gerado no webhook e configure a variável `MERCADO_PAGO_WEBHOOK_SECRET` no Render para ativação da assinatura criptográfica HMAC-SHA256 (`x-signature`).
+5. A partir desse momento, sempre que um comprador pagar o QR Code Pix, o Mercado Pago avisa sua API instantaneamente e conclui a negociação automaticamente!
+
+---
+
+## Passo 5 — Banco de Dados: SQLite vs PostgreSQL (Escala)
+
+- **Modo Padrão (SQLite)**: Por padrão, a aplicação roda com banco SQLite embutido (`SPRING_DATASOURCE_URL=jdbc:sqlite:/data/nova-roupa.db`), ideal para testes ou instâncias com disco persistente.
+- **Modo Produção em Nuvem (PostgreSQL)**: No Render, Supabase, Neon ou Railway, crie uma base PostgreSQL gratuita e configure as variáveis de ambiente do serviço:
+  ```env
+  SPRING_DATASOURCE_URL=jdbc:postgresql://host:5432/nomedobanco
+  SPRING_DATASOURCE_DRIVER=org.postgresql.Driver
+  SPRING_DATASOURCE_USERNAME=seu_usuario
+  SPRING_DATASOURCE_PASSWORD=sua_senha
+  JPA_DATABASE_PLATFORM=org.hibernate.dialect.PostgreSQLDialect
+  ```
+  O driver PostgreSQL já vem embutido no projeto e o Hibernate executará as migrações automáticas de schema.
