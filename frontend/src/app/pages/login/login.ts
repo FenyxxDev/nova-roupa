@@ -55,7 +55,8 @@ export class Login {
     }
 
     this.aEnviar.set(true);
-    this.auth.login(this.formulario.getRawValue()).subscribe({
+    const bruto = this.formulario.getRawValue();
+    this.auth.login({ username: bruto.username.trim(), password: bruto.password }).subscribe({
       next: (resposta) => {
         this.aEnviar.set(false);
         this.notificacoes.sucesso(`Bem-vindo(a), ${resposta.username}.`);

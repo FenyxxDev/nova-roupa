@@ -105,8 +105,8 @@
 }
 
 .sino-item--nao-lida {
-  background-color: #f0fdf4;
-  border-left: 3px solid var(--cor-primaria, #0f766e);
+  background-color: var(--cor-sucesso-fundo);
+  border-left: 3px solid var(--cor-terracota);
 }
 
 .sino-item__conteudo {
@@ -126,8 +126,8 @@
 
 .sino-item__marcar {
   background: transparent;
-  border: 1px solid var(--cor-primaria, #0f766e);
-  color: var(--cor-primaria, #0f766e);
+  border: 1px solid var(--cor-terracota);
+  color: var(--cor-terracota);
   border-radius: 50%;
   width: 22px;
   height: 22px;
@@ -140,6 +140,6 @@
 }
 
 .sino-item__marcar:hover {
-  background-color: var(--cor-primaria, #0f766e);
-  color: #ffffff;
+  background-color: var(--cor-terracota);
+  color: #121820;
 }

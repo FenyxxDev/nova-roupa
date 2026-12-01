@@ -63,7 +63,14 @@ export class Cadastro {
     this.enviando.set(true);
     this.erro.set(null);
 
-    const dados: RegistroRequest = this.formulario.getRawValue();
+    const bruto = this.formulario.getRawValue();
+    const dados: RegistroRequest = {
+      ...bruto,
+      username: bruto.username.trim(),
+      nomeCompleto: bruto.nomeCompleto.trim(),
+      email: bruto.email.trim(),
+      telefoneContato: bruto.telefoneContato.trim(),
+    };
 
     this.auth
       .registrar(dados)
@@ -76,10 +83,19 @@ export class Cadastro {
         },
         error: (falha: HttpErrorResponse) => {
           this.enviando.set(false);
-          if (falha.status === 409) {
+          const corpo = falha.error as { message?: unknown } | null;
+          if (falha.status === 0) {
+            this.erro.set('Não foi possível contactar o servidor. Verifique a conexão e tente novamente.');
+          } else if (falha.status === 409) {
             this.erro.set('Este nome de usuário já está em uso. Escolha outro.');
           } else if (falha.status === 400) {
-            this.erro.set('Dados inválidos. Verifique os campos informados.');
+            this.erro.set(
+              corpo && typeof corpo.message === 'string'
+                ? corpo.message
+                : 'Dados inválidos. Verifique os campos informados.',
+            );
+          } else if (corpo && typeof corpo.message === 'string') {
+            this.erro.set(corpo.message);
           } else {
             this.erro.set('Não foi possível realizar o cadastro no momento. Tente novamente.');
           }

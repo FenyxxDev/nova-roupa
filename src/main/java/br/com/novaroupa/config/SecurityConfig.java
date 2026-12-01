@@ -44,7 +44,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/login", "/api/auth/registro",
                                 "/api/auth/esqueci-senha", "/api/auth/redefinir-senha",
                                 "/api/pagamentos/webhook", "/api/logistica/cep/**",
-                                "/actuator/health", "/actuator/health/**",
+                                "/actuator/health", "/actuator/health/**", "/error",
                                 "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html")
                         .permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/lotes", "/api/dashboard/impacto", "/api/uploads/**").permitAll()

@@ -93,7 +93,7 @@
 }
 .perfil__resumo-item strong {
   font-size: var(--texto-xl);
-  color: var(--cor-primaria-escura);
+  color: var(--cor-terracota);
 }
 .perfil__nota-api {
   margin-bottom: var(--esp-4);

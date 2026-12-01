@@ -46,7 +46,8 @@ public class LoteRetalhoService {
     @Transactional(readOnly = true)
     public LoteResponseDTO consultar(Long id, String username, boolean admin) {
         LoteRetalho lote = encontrar(id);
-        if (!admin && !lote.getVendedor().getUsername().equals(username)) {
+        if (!admin && lote.getStatus() != StatusLote.DISPONIVEL
+                && !lote.getVendedor().getUsername().equals(username)) {
             throw new AccessDeniedException("Você não pode consultar este anúncio");
         }
         return resposta(lote);

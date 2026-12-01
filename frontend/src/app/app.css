@@ -111,9 +111,9 @@ html[data-theme='claro'] .cabecalho {
 }
 
 .navegacao__link--ativo {
-  color: var(--cor-primaria) !important;
+  color: var(--cor-terracota) !important;
   font-weight: 600 !important;
-  box-shadow: inset 0 -2px 0 var(--cor-primaria);
+  box-shadow: inset 0 -2px 0 var(--cor-terracota);
 }
 
 .navegacao__sessao {
